@@ -1,0 +1,191 @@
+import React from 'react';
+import { Instagram, MessageCircle, Phone } from 'lucide-react';
+import { CONTACT_CHANNELS, CONTACT_INFO, ContactChannel } from '../data/contact';
+import { SectionId } from '../utils/portfolio';
+import { ClickframeMark, ClipzoContactBanner } from './BrandMarks';
+
+interface ContactFooterSectionProps {
+  onNavigate: (section: SectionId) => void;
+}
+
+function getChannelIcon(id: ContactChannel['id']) {
+  switch (id) {
+    case 'call':
+      return Phone;
+    case 'whatsapp':
+      return MessageCircle;
+    case 'instagram-primary':
+    case 'instagram-secondary':
+      return Instagram;
+  }
+}
+
+export function ContactPanel() {
+  return (
+    <div className="space-y-4 sm:space-y-5">
+      {/* Full-width 1920x643 CLIPZO Studio Contact Banner */}
+      <ClipzoContactBanner />
+
+      {/* 4-Card Frosted Glass Action Row: Equal-width, single-row on both mobile and desktop */}
+      <div className="grid grid-cols-4 gap-2 sm:gap-4" role="list" aria-label="Verified Contact Channels">
+        {CONTACT_CHANNELS.map((channel) => {
+          const Icon = getChannelIcon(channel.id);
+
+          if (channel.disabled) {
+            return (
+              <div
+                key={channel.id}
+                role="listitem"
+                aria-disabled="true"
+                className="glass-card min-h-[72px] sm:min-h-[88px] rounded-2xl px-2 py-3 sm:p-5 flex flex-col items-center justify-center text-center opacity-50 cursor-not-allowed select-none"
+              >
+                <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-zinc-300 mb-1.5 shrink-0" />
+                <span className="text-[11px] sm:text-sm font-semibold text-zinc-200 leading-tight truncate max-w-full">
+                  Instagram
+                </span>
+                <span className="hidden sm:block mt-0.5 text-xs text-zinc-400">
+                  {channel.sublabel}
+                </span>
+              </div>
+            );
+          }
+
+          return (
+            <a
+              key={channel.id}
+              role="listitem"
+              href={channel.href}
+              target={channel.external ? '_blank' : undefined}
+              rel={channel.external ? 'noopener noreferrer' : undefined}
+              aria-label={`${channel.label}: ${channel.sublabel}`}
+              className="group glass-card min-h-[72px] sm:min-h-[88px] rounded-2xl px-2 py-3 sm:p-5 flex flex-col items-center justify-center text-center transition-all duration-200 hover:-translate-y-0.5 hover:border-white/35 hover:bg-white/[0.14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            >
+              <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-white group-hover:text-violet-200 transition-colors mb-1.5 shrink-0" />
+              <span className="text-[11px] sm:text-sm font-semibold text-white leading-tight truncate max-w-full">
+                {channel.label}
+              </span>
+              <span className="hidden sm:block mt-0.5 text-xs text-zinc-300/80 truncate max-w-full">
+                {channel.sublabel}
+              </span>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function ContactFooterSection({ onNavigate }: ContactFooterSectionProps) {
+  const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, section: SectionId) => {
+    e.preventDefault();
+    onNavigate(section);
+  };
+
+  return (
+    <footer
+      id="contact"
+      data-section="contact"
+      className="relative z-10 bg-[#070512]/50 border-t border-white/18 pt-14 sm:pt-20 pb-[calc(84px+env(safe-area-inset-bottom))] md:pb-12 px-4 sm:px-6 lg:px-8 scroll-mt-24"
+    >
+      <div className="mx-auto max-w-6xl space-y-12">
+        {/* Branding & Action Panel */}
+        <ContactPanel />
+
+        {/* Footer Columns */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-6 border-t border-white/10">
+          {/* Studio Identity */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2.5">
+              <ClickframeMark className="h-8 w-12 shrink-0" />
+              <span className="font-serif italic text-xl font-semibold text-white">
+                Clipzo Studio × Krismatics
+              </span>
+            </div>
+            <p className="text-sm text-zinc-400 max-w-xs leading-relaxed">
+              Clipzo Studio × Krismatics X — Boutique creative direction, cinema reels, and digital
+              product design.
+            </p>
+          </div>
+
+          {/* Company Navigation */}
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-widest text-zinc-400 mb-3">
+              Company Navigation
+            </h3>
+            <ul className="flex flex-col gap-1.5">
+              <li>
+                <a
+                  href="#vision"
+                  onClick={(e) => handleNav(e, 'vision')}
+                  className="inline-flex min-h-[44px] items-center text-sm font-medium text-zinc-200 hover:text-violet-300 transition-colors"
+                >
+                  About Us
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#contact"
+                  onClick={(e) => handleNav(e, 'contact')}
+                  className="inline-flex min-h-[44px] items-center text-sm font-medium text-zinc-200 hover:text-violet-300 transition-colors"
+                >
+                  Contact Us
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#portfolio"
+                  onClick={(e) => handleNav(e, 'portfolio')}
+                  className="inline-flex min-h-[44px] items-center text-sm font-medium text-zinc-200 hover:text-violet-300 transition-colors"
+                >
+                  Portfolio
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Location & Reach */}
+          <div className="space-y-2">
+            <h3 className="text-xs font-semibold uppercase tracking-widest text-zinc-400 mb-3">
+              Location &amp; Reach
+            </h3>
+            <div className="text-lg font-semibold text-white">
+              {CONTACT_INFO.locationHeadline}
+            </div>
+            <p className="text-sm text-zinc-400">{CONTACT_INFO.locationSubcopy}</p>
+            <div className="pt-2 text-sm font-medium text-violet-300 tabular-nums">
+              {CONTACT_INFO.phoneDisplay}
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Bar */}
+        <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400">
+          <p className="text-center sm:text-left">{CONTACT_INFO.copyright}</p>
+
+          <div className="flex items-center gap-4">
+            <a
+              href={CONTACT_INFO.instagramPrimaryHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Clipzo Studio Instagram"
+              className="inline-flex min-h-[44px] items-center gap-1.5 text-zinc-300 hover:text-white transition-colors"
+            >
+              <Instagram className="w-4 h-4 text-violet-300" />
+              <span>{CONTACT_INFO.instagramPrimaryHandle}</span>
+            </a>
+            <a
+              href={CONTACT_INFO.whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp Clipzo Studio"
+              className="inline-flex min-h-[44px] items-center gap-1.5 text-zinc-300 hover:text-white transition-colors"
+            >
+              <MessageCircle className="w-4 h-4 text-violet-300" />
+              <span>WhatsApp</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

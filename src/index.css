@@ -1,0 +1,549 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-obsidian: oklch(0 0 0);
+  --color-obsidian-elevated: oklch(0.11 0.008 285);
+  --color-violet-glow: rgba(167, 139, 250, 0.45);
+  --color-lavender-neon: oklch(0.76 0.16 293);
+  --color-glass-border: oklch(1 0 0 / 12%);
+  --color-glass-highlight: oklch(1 0 0 / 22%);
+  --font-sans: "Urbanist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Playfair Display", Georgia, Cambria, serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #000000;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #000000;
+    color: #ffffff;
+    overflow-x: clip;
+    min-height: 100vh;
+    text-rendering: optimizeLegibility;
+  }
+}
+
+/* 1. Main Hero Glass Container — 45px Heavy Frosted Diffusion */
+@utility glass-hero {
+  background: rgba(190, 185, 220, 0.10);
+  backdrop-filter: blur(45px) saturate(150%);
+  -webkit-backdrop-filter: blur(45px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 44px;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 44px rgba(255, 255, 255, 0.04),
+    0 32px 72px -24px rgba(0, 0, 0, 0.65);
+}
+
+/* 2. Floating Navigation Capsule — 35px Dark Grey-Purple Frosted Glass */
+@utility glass-nav {
+  background: rgba(34, 30, 52, 0.44);
+  backdrop-filter: blur(35px) saturate(150%);
+  -webkit-backdrop-filter: blur(35px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
+    0 18px 42px -12px rgba(0, 0, 0, 0.58);
+}
+
+@utility liquid-glass {
+  background: rgba(34, 30, 52, 0.44);
+  backdrop-filter: blur(35px) saturate(150%);
+  -webkit-backdrop-filter: blur(35px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
+    0 18px 42px -12px rgba(0, 0, 0, 0.58);
+}
+
+/* 3. Cards, Portfolio Containers & Modals — 30px Frosted Glass */
+@utility glass-panel {
+  background: rgba(190, 185, 220, 0.10);
+  backdrop-filter: blur(30px) saturate(150%);
+  -webkit-backdrop-filter: blur(30px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 24px;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
+    inset 0 0 28px rgba(255, 255, 255, 0.03),
+    0 24px 60px -20px rgba(0, 0, 0, 0.65);
+}
+
+@utility glass-card {
+  background: rgba(190, 185, 220, 0.10);
+  backdrop-filter: blur(30px) saturate(150%);
+  -webkit-backdrop-filter: blur(30px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
+    0 20px 48px -18px rgba(0, 0, 0, 0.62);
+}
+
+@utility silver-glass {
+  background: rgba(190, 185, 220, 0.10);
+  backdrop-filter: blur(30px) saturate(150%);
+  -webkit-backdrop-filter: blur(30px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
+    0 20px 48px -18px rgba(0, 0, 0, 0.62);
+}
+
+/* 4. Buttons — 25px Lighter Frosted Glass with White Specular Highlights */
+@utility glass-btn {
+  background: rgba(215, 210, 240, 0.18);
+  backdrop-filter: blur(25px) saturate(150%);
+  -webkit-backdrop-filter: blur(25px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.36),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.08),
+    0 12px 30px -10px rgba(0, 0, 0, 0.45);
+}
+
+@utility glass-btn-subtle {
+  background: rgba(190, 185, 220, 0.12);
+  backdrop-filter: blur(25px) saturate(150%);
+  -webkit-backdrop-filter: blur(25px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+    0 8px 20px -10px rgba(0, 0, 0, 0.45);
+}
+
+/* 5. Small Badges & Pills — 20px Frosted Glass */
+@utility glass-badge {
+  background: rgba(205, 200, 232, 0.13);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.26),
+    0 6px 18px -8px rgba(0, 0, 0, 0.4);
+}
+
+/* Inner Sub-Cards Inside Parent Glass Containers (Avoids Nested Backdrop Filters) */
+@utility glass-inset {
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.04);
+}
+
+/* Unsupported Browser Fallback for Backdrop Filter */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-hero,
+  .glass-panel,
+  .glass-card,
+  .silver-glass {
+    background: rgba(26, 22, 44, 0.88);
+  }
+  .glass-nav,
+  .liquid-glass {
+    background: rgba(22, 18, 38, 0.92);
+  }
+  .glass-btn {
+    background: rgba(56, 50, 86, 0.92);
+  }
+  .glass-btn-subtle,
+  .glass-badge {
+    background: rgba(34, 30, 56, 0.9);
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Mobile Top Branding Capsule Subtle Pearlescent Shimmer & Ambient Float */
+@keyframes capsule-float {
+  0%,
+  100% {
+    transform: translateY(-1.5px);
+  }
+  50% {
+    transform: translateY(1.5px);
+  }
+}
+
+@keyframes spectral-drift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.mobile-capsule-shell {
+  animation: capsule-float 5.2s ease-in-out infinite;
+  position: relative;
+}
+
+.mobile-capsule-rim {
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.24),
+    rgba(216, 210, 248, 0.36),
+    rgba(176, 212, 255, 0.30),
+    rgba(255, 255, 255, 0.24)
+  );
+  background-size: 220% 220%;
+  animation: spectral-drift 8.5s ease-in-out infinite;
+}
+
+/* Diagonal Infinite Flow Gallery Loops */
+@keyframes flow-up {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+@keyframes flow-down {
+  0% {
+    transform: translate3d(0, -50%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.gallery-flow-up {
+  animation: flow-up var(--flow-duration, 44s) linear infinite;
+  will-change: transform;
+}
+
+.gallery-flow-down {
+  animation: flow-down var(--flow-duration, 48s) linear infinite;
+  will-change: transform;
+}
+
+.gallery-paused .gallery-flow-up,
+.gallery-paused .gallery-flow-down {
+  animation-play-state: paused;
+}
+
+/* Design Services Running Tickers */
+@keyframes ticker-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes ticker-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ticker-track-left {
+  animation: ticker-left 36s linear infinite;
+  will-change: transform;
+}
+
+.ticker-track-right {
+  animation: ticker-right 40s linear infinite;
+  will-change: transform;
+}
+
+/* Subtle Reel Playback Progress Pulse */
+@keyframes reel-progress {
+  0% {
+    transform: scaleX(0.08);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.animate-reel-progress {
+  transform-origin: left center;
+  animation: reel-progress 8s linear infinite;
+}
+
+/* Live Purple Dark Neon Wallpaper Animations */
+@keyframes neon-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(5vw, 4vh, 0) scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes neon-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate3d(-6vw, -5vh, 0) scale(0.95);
+    opacity: 0.95;
+  }
+}
+
+@keyframes neon-drift-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(4vw, -3vh, 0) scale(1.08);
+    opacity: 0.96;
+  }
+}
+
+@keyframes neon-beam-sweep {
+  0%,
+  100% {
+    transform: translate3d(-4%, 0, 0) rotate(-11deg);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(4%, 3vh, 0) rotate(-9deg);
+    opacity: 0.8;
+  }
+}
+
+.neon-orb-a {
+  animation: neon-drift-a 16s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.neon-orb-b {
+  animation: neon-drift-b 20s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.neon-orb-c {
+  animation: neon-drift-c 18s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.neon-beam {
+  animation: neon-beam-sweep 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes liquid-sheen-glide {
+  0%,
+  100% {
+    transform: translate3d(-12%, -4%, 0) rotate(-16deg);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(12%, 4%, 0) rotate(-14deg);
+    opacity: 0.95;
+  }
+}
+
+@keyframes liquid-caustic-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-18px, 14px, 0) scale(1.04);
+  }
+}
+
+@keyframes liquid-caustic-float-reverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.02);
+  }
+  50% {
+    transform: translate3d(20px, -14px, 0) scale(0.98);
+  }
+}
+
+.liquid-glass-sheen {
+  animation: liquid-sheen-glide 13s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.liquid-glass-caustic-a {
+  animation: liquid-caustic-float 17s ease-in-out infinite;
+  will-change: transform;
+}
+
+.liquid-glass-caustic-b {
+  animation: liquid-caustic-float-reverse 19s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Scroll-Triggered Reveal (600ms, cubic-bezier(0.22, 1, 0.36, 1), 24px slide) */
+.scroll-reveal-block {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.scroll-reveal-block.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+
+/* Neon Purple Heading Gradient Text */
+.gradient-text {
+  background: linear-gradient(90deg, #F6D5FF 0%, #DD7CFF 50%, #A83CFF 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  display: inline-block;
+  filter: drop-shadow(0 0 12px rgba(190, 70, 255, 0.6));
+}
+
+.gradient-text-slice {
+  background: linear-gradient(90deg, #F6D5FF 0%, #DD7CFF 50%, #A83CFF 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  display: inline-block;
+}
+
+/* Hero Main Keyword Gradient Shimmer Sweep (Once on Load) */
+@keyframes hero-keyword-shimmer {
+  0% {
+    background-position: 180% 50%;
+  }
+  100% {
+    background-position: -40% 50%;
+  }
+}
+
+.hero-keyword-shimmer {
+  background-image: linear-gradient(
+    110deg,
+    #F6D5FF 0%,
+    #DD7CFF 35%,
+    #ffffff 50%,
+    #A83CFF 65%,
+    #F6D5FF 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hero-keyword-shimmer 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.45s 1 forwards;
+}
+
+/* Magnetic Button Click Ripple */
+@keyframes magnetic-ripple {
+  0% {
+    transform: scale(0.1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+.animate-magnetic-ripple {
+  animation: magnetic-ripple 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* SaaS Dashboard Skeleton Loader Shimmer */
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 25%,
+    rgba(167, 139, 250, 0.16) 50%,
+    rgba(255, 255, 255, 0.05) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+/* Marquee Pause on Hover */
+.marquee-pausable:hover .ticker-track-left,
+.marquee-pausable:hover .ticker-track-right {
+  animation-play-state: paused;
+}
+
+/* Strict Motion Safety */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .scroll-reveal-block {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .mobile-capsule-shell,
+  .mobile-capsule-rim,
+  .gallery-flow-up,
+  .gallery-flow-down,
+  .ticker-track-left,
+  .ticker-track-right,
+  .animate-reel-progress,
+  .neon-orb-a,
+  .neon-orb-b,
+  .neon-orb-c,
+  .neon-beam,
+  .liquid-glass-sheen,
+  .liquid-glass-caustic-a,
+  .liquid-glass-caustic-b,
+  .hero-keyword-shimmer,
+  .animate-magnetic-ripple,
+  .skeleton-shimmer {
+    animation: none !important;
+    transform: none !important;
+  }
+}

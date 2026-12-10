@@ -1,0 +1,151 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { DIAGONAL_GALLERY_COLUMNS, GalleryCard } from '../data/gallery';
+
+const ASPECT_MAP: Record<GalleryCard['aspect'], string> = {
+  '4/5': '4 / 5',
+  '3/4': '3 / 4',
+  '1/1': '1 / 1',
+  '2/3': '2 / 3',
+};
+
+function GalleryTile({ card }: { card: GalleryCard }) {
+  const [imgErr, setImgErr] = useState(false);
+
+  return (
+    <div
+      className="relative w-full overflow-hidden rounded-2xl border border-white/20 bg-zinc-950/75 shadow-[0_18px_40px_rgba(0,0,0,0.55)]"
+      style={{
+        aspectRatio: ASPECT_MAP[card.aspect],
+        transform: `rotate(${card.rotationDeg}deg)`,
+      }}
+    >
+      {card.variant === 'photo' && card.imageSrc && !imgErr ? (
+        <>
+          <img
+            src={card.imageSrc}
+            alt={`${card.title} — ${card.category}`}
+            loading="eager"
+            onError={() => setImgErr(true)}
+            className="h-full w-full object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className={`absolute inset-0 bg-gradient-to-t ${card.accentGradient}`}
+          />
+          <div className="absolute bottom-3 left-3 right-3">
+            <div className="text-[11px] font-medium text-violet-200/90">{card.category}</div>
+            <div className="text-sm font-semibold text-white truncate">{card.title}</div>
+          </div>
+        </>
+      ) : (
+        <div
+          className={`flex h-full w-full flex-col justify-between bg-gradient-to-br ${card.accentGradient} p-4`}
+        >
+          <span className="text-[11px] font-medium text-violet-300 uppercase tracking-wider">
+            {card.category}
+          </span>
+          <div>
+            {card.metric && (
+              <div className="text-3xl font-bold tracking-tight text-white tabular-nums">
+                {card.metric}
+              </div>
+            )}
+            <div className="mt-1 font-serif italic text-base text-zinc-200">{card.title}</div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function InfiniteFlowGallery() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [isVisible, setIsVisible] = useState(true);
+
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          setIsVisible(entry.isIntersecting);
+        }
+      },
+      { threshold: 0.05 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <section
+      ref={sectionRef}
+      aria-label="Agency Visual Collage"
+      className={`relative py-16 sm:py-24 overflow-hidden ${isVisible ? '' : 'gallery-paused'}`}
+    >
+      {/* Dual Radial Purple / Blue Light Sources */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-10 left-[12%] h-[360px] w-[360px] rounded-full blur-[130px]"
+        style={{ background: 'radial-gradient(circle, rgba(167,139,250,0.28), transparent 72%)' }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-10 right-[10%] h-[380px] w-[380px] rounded-full blur-[130px]"
+        style={{ background: 'radial-gradient(circle, rgba(59,130,246,0.22), transparent 72%)' }}
+      />
+
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 mb-8 text-center relative z-10">
+        <p className="text-xs font-medium tracking-widest text-violet-300 uppercase mb-2">
+          In Motion
+        </p>
+        <h2 className="gradient-text text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight">
+          Every Frame Engineered for{' '}
+          <span className="font-serif italic font-semibold">Retention</span>
+        </h2>
+      </div>
+
+      {/* 3D Tilted Infinite Flow Viewport */}
+      <div
+        className="relative mt-4 h-[460px] sm:h-[560px] lg:h-[620px] w-full overflow-hidden"
+        style={{
+          perspective: '1200px',
+          maskImage:
+            'linear-gradient(to bottom, transparent, black 14%, black 86%, transparent)',
+          WebkitMaskImage:
+            'linear-gradient(to bottom, transparent, black 14%, black 86%, transparent)',
+        }}
+      >
+        <div
+          className="mx-auto h-full w-full max-w-[1440px] px-4 sm:px-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5 items-start"
+          style={{
+            transform: 'rotateX(19deg) rotateZ(-13deg) scale(1.14)',
+            transformOrigin: '50% 50%',
+            transformStyle: 'preserve-3d',
+          }}
+        >
+          {DIAGONAL_GALLERY_COLUMNS.map((col) => (
+            <div key={col.id} className={`${col.visibilityClass} -mt-24 sm:-mt-32 flex-col overflow-hidden`}>
+              <div
+                className={`flex flex-col gap-4 sm:gap-5 ${
+                  col.direction === 'up' ? 'gallery-flow-up' : 'gallery-flow-down'
+                }`}
+                style={{ '--flow-duration': `${col.durationSec}s` } as React.CSSProperties}
+              >
+                {/* Duplicate set once for seamless 50% infinite loop */}
+                {col.cards.map((card) => (
+                  <GalleryTile key={`${card.id}-a`} card={card} />
+                ))}
+                {col.cards.map((card) => (
+                  <GalleryTile key={`${card.id}-b`} card={card} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

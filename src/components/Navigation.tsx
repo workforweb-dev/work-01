@@ -148,11 +148,17 @@ export function Navigation({
           />
           <span className="glass-nav relative flex flex-row flex-nowrap h-full w-full items-center justify-between gap-1.5 rounded-full px-2 min-[360px]:px-2.5 border-0">
             <PandaAvatarMark className="w-6 h-6 min-[360px]:w-7 min-[360px]:h-7 aspect-square rounded-full shrink-0" />
-            <span className="flex flex-col items-center justify-center min-w-0 flex-1 leading-none text-center">
-              <span className="whitespace-nowrap text-[8.5px] min-[360px]:text-[9px] font-bold tracking-[0.14em] min-[360px]:tracking-[0.2em] text-white uppercase">
+            <span className="flex flex-row flex-nowrap items-baseline justify-center gap-1.5 min-w-0 flex-1 leading-none text-center whitespace-nowrap">
+              <span
+                data-text="KRISMATICS X"
+                className="silver-chrome-glow whitespace-nowrap text-[9.5px] min-[360px]:text-[10px] font-bold tracking-[0.09em] min-[360px]:tracking-[0.12em] uppercase"
+              >
                 KRISMATICS X
               </span>
-              <span className="whitespace-nowrap font-serif italic text-[10.5px] min-[360px]:text-[11px] text-zinc-200/90 mt-0.5">
+              <span
+                data-text="Clipzo’Studio"
+                className="silver-chrome-glow whitespace-nowrap font-serif italic font-semibold text-[12px] min-[360px]:text-[13px] tracking-tight"
+              >
                 Clipzo’Studio
               </span>
             </span>

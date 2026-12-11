@@ -23,7 +23,7 @@ export const CONTACT_INFO = {
   locationHeadline: 'Bhopal, India',
   locationSubcopy: 'Serving startups and businesses across India.',
   regions: ['Bhopal', 'Indore', 'Pan-India'],
-  copyright: '© 2026 Clickframe. Designed by Himanshu Sharma',
+  copyright: '© 2026 Clipzo Studio × Krismatics. Designed by STARKEY',
 } as const;
 
 export const CONTACT_CHANNELS: ContactChannel[] = [

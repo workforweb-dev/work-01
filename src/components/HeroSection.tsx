@@ -20,7 +20,9 @@ export function HeroSection({ onCheckPortfolio }: HeroSectionProps) {
   } | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     const measure = () => {
+      if (cancelled) return;
       const container = headlineRef.current;
       if (!container) return;
       const width = container.clientWidth;
@@ -31,13 +33,21 @@ export function HeroSection({ onCheckPortfolio }: HeroSectionProps) {
     };
 
     measure();
+    const rafId = window.requestAnimationFrame(measure);
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
     if (ro && headlineRef.current) ro.observe(headlineRef.current);
     window.addEventListener('resize', measure);
 
+    const fonts = document.fonts;
+    fonts?.ready.then(measure).catch(() => {});
+    fonts?.addEventListener?.('loadingdone', measure);
+
     return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(rafId);
       ro?.disconnect();
       window.removeEventListener('resize', measure);
+      fonts?.removeEventListener?.('loadingdone', measure);
     };
   }, []);
 
@@ -178,6 +188,9 @@ export function HeroSection({ onCheckPortfolio }: HeroSectionProps) {
                 <img
                   src="/assets/aistudio/IMG_8515__1__bfef1db4.JPG"
                   alt="Clipzo Studio dual-monitor production desk with neon purple ambient lighting"
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
                   onError={() => setHeroImgFailed(true)}
                   className="h-full w-full object-cover object-center"
                 />

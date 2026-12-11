@@ -24,7 +24,8 @@ function GalleryTile({ card }: { card: GalleryCard }) {
           <img
             src={card.imageSrc}
             alt={`${card.title} — ${card.category}`}
-            loading="eager"
+            loading="lazy"
+            decoding="async"
             onError={() => setImgErr(true)}
             className="h-full w-full object-cover"
           />

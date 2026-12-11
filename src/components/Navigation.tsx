@@ -186,7 +186,10 @@ export function Navigation({
                   className="h-full w-full object-contain"
                 />
               </span>
-              <span className="font-serif italic text-base md:text-sm lg:text-lg font-semibold tracking-tight text-white">
+              <span
+                data-text="Clipzo Studio × Krismatics"
+                className="silver-chrome-glow font-serif italic text-base md:text-sm lg:text-lg font-semibold tracking-tight"
+              >
                 Clipzo Studio × Krismatics
               </span>
             </a>

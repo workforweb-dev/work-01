@@ -130,7 +130,7 @@ export function ParallaxStorySection() {
       data-testid="parallax-story-section"
       className="py-10 sm:py-16 px-4 sm:px-6 lg:px-8"
     >
-      <div ref={containerRef} className="relative mx-auto max-w-6xl min-h-[185vh]">
+      <div ref={containerRef} className="relative mx-auto max-w-6xl min-h-[max(960px,185svh)]">
         <div className="glass-panel sticky top-16 sm:top-24 rounded-3xl p-5 sm:p-8 lg:p-10 overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center lg:min-h-[470px]">
             {/* Left Column: Cross-fading Story Chapters + Stepper */}

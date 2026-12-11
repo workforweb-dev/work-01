@@ -26,144 +26,127 @@
     color: #ffffff;
     overflow-x: clip;
     min-height: 100vh;
+    min-height: 100dvh;
     text-rendering: optimizeLegibility;
   }
 }
 
-/* 1. Main Hero Glass Container — 45px Heavy Frosted Diffusion */
-@utility glass-hero {
-  background: rgba(190, 185, 220, 0.10);
-  backdrop-filter: blur(45px) saturate(150%);
-  -webkit-backdrop-filter: blur(45px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 44px;
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.06),
-    inset 0 0 44px rgba(255, 255, 255, 0.04),
-    0 32px 72px -24px rgba(0, 0, 0, 0.65);
-}
-
-/* 2. Floating Navigation Capsule — 35px Dark Grey-Purple Frosted Glass */
-@utility glass-nav {
-  background: rgba(34, 30, 52, 0.44);
-  backdrop-filter: blur(35px) saturate(150%);
-  -webkit-backdrop-filter: blur(35px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
-    0 18px 42px -12px rgba(0, 0, 0, 0.58);
-}
-
-@utility liquid-glass {
-  background: rgba(34, 30, 52, 0.44);
-  backdrop-filter: blur(35px) saturate(150%);
-  -webkit-backdrop-filter: blur(35px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
-    0 18px 42px -12px rgba(0, 0, 0, 0.58);
-}
-
-/* 3. Cards, Portfolio Containers & Modals — 30px Frosted Glass */
-@utility glass-panel {
-  background: rgba(190, 185, 220, 0.10);
-  backdrop-filter: blur(30px) saturate(150%);
-  -webkit-backdrop-filter: blur(30px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 24px;
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
-    inset 0 0 28px rgba(255, 255, 255, 0.03),
-    0 24px 60px -20px rgba(0, 0, 0, 0.65);
-}
-
-@utility glass-card {
-  background: rgba(190, 185, 220, 0.10);
-  backdrop-filter: blur(30px) saturate(150%);
-  -webkit-backdrop-filter: blur(30px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
-    0 20px 48px -18px rgba(0, 0, 0, 0.62);
-}
-
-@utility silver-glass {
-  background: rgba(190, 185, 220, 0.10);
-  backdrop-filter: blur(30px) saturate(150%);
-  -webkit-backdrop-filter: blur(30px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
-    0 20px 48px -18px rgba(0, 0, 0, 0.62);
-}
-
-/* 4. Buttons — 25px Lighter Frosted Glass with White Specular Highlights */
-@utility glass-btn {
-  background: rgba(215, 210, 240, 0.18);
-  backdrop-filter: blur(25px) saturate(150%);
-  -webkit-backdrop-filter: blur(25px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  color: #ffffff;
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.36),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.08),
-    0 12px 30px -10px rgba(0, 0, 0, 0.45);
-}
-
-@utility glass-btn-subtle {
-  background: rgba(190, 185, 220, 0.12);
-  backdrop-filter: blur(25px) saturate(150%);
-  -webkit-backdrop-filter: blur(25px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.20);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
-    0 8px 20px -10px rgba(0, 0, 0, 0.45);
-}
-
-/* 5. Small Badges & Pills — 20px Frosted Glass */
-@utility glass-badge {
-  background: rgba(205, 200, 232, 0.13);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.20);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.26),
-    0 6px 18px -8px rgba(0, 0, 0, 0.4);
-}
-
-/* Inner Sub-Cards Inside Parent Glass Containers (Avoids Nested Backdrop Filters) */
-@utility glass-inset {
-  background: rgba(255, 255, 255, 0.055);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.04);
-}
-
-/* Unsupported Browser Fallback for Backdrop Filter */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass-hero,
-  .glass-panel,
-  .glass-card,
-  .silver-glass {
-    background: rgba(26, 22, 44, 0.88);
+@layer components {
+  /* 1. Main Hero Glass Container — 45px Heavy Frosted Diffusion */
+  .glass-hero {
+    background: rgba(190, 185, 220, 0.10);
+    -webkit-backdrop-filter: blur(45px) saturate(150%);
+    backdrop-filter: blur(45px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 44px;
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+      inset 0 -1px 0 0 rgba(255, 255, 255, 0.06),
+      inset 0 0 44px rgba(255, 255, 255, 0.04),
+      0 32px 72px -24px rgba(0, 0, 0, 0.65);
   }
+
+  /* 2. Floating Navigation Capsule — 35px Dark Grey-Purple Frosted Glass */
   .glass-nav,
   .liquid-glass {
-    background: rgba(22, 18, 38, 0.92);
+    background: rgba(34, 30, 52, 0.44);
+    -webkit-backdrop-filter: blur(35px) saturate(150%);
+    backdrop-filter: blur(35px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+      inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
+      0 18px 42px -12px rgba(0, 0, 0, 0.58);
   }
+
+  /* 3. Cards, Portfolio Containers & Modals — 30px Frosted Glass */
+  .glass-panel {
+    background: rgba(190, 185, 220, 0.10);
+    -webkit-backdrop-filter: blur(30px) saturate(150%);
+    backdrop-filter: blur(30px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 24px;
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+      inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
+      inset 0 0 28px rgba(255, 255, 255, 0.03),
+      0 24px 60px -20px rgba(0, 0, 0, 0.65);
+  }
+
+  .glass-card,
+  .silver-glass {
+    background: rgba(190, 185, 220, 0.10);
+    -webkit-backdrop-filter: blur(30px) saturate(150%);
+    backdrop-filter: blur(30px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+      inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
+      0 20px 48px -18px rgba(0, 0, 0, 0.62);
+  }
+
+  /* 4. Buttons — 25px Lighter Frosted Glass with White Specular Highlights */
   .glass-btn {
-    background: rgba(56, 50, 86, 0.92);
+    background: rgba(215, 210, 240, 0.18);
+    -webkit-backdrop-filter: blur(25px) saturate(150%);
+    backdrop-filter: blur(25px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.36),
+      inset 0 -1px 0 0 rgba(255, 255, 255, 0.08),
+      0 12px 30px -10px rgba(0, 0, 0, 0.45);
   }
-  .glass-btn-subtle,
+
+  .glass-btn-subtle {
+    background: rgba(190, 185, 220, 0.12);
+    -webkit-backdrop-filter: blur(25px) saturate(150%);
+    backdrop-filter: blur(25px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+      0 8px 20px -10px rgba(0, 0, 0, 0.45);
+  }
+
+  /* 5. Small Badges & Pills — 20px Frosted Glass */
   .glass-badge {
-    background: rgba(34, 30, 56, 0.9);
+    background: rgba(205, 200, 232, 0.13);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.26),
+      0 6px 18px -8px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Inner Sub-Cards Inside Parent Glass Containers (Avoids Nested Backdrop Filters) */
+  .glass-inset {
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+      inset 0 -1px 0 0 rgba(255, 255, 255, 0.04);
+  }
+
+  /* Unsupported Browser Fallback for Backdrop Filter */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass-hero,
+    .glass-panel,
+    .glass-card,
+    .silver-glass {
+      background: rgba(26, 22, 44, 0.88);
+    }
+    .glass-nav,
+    .liquid-glass {
+      background: rgba(22, 18, 38, 0.92);
+    }
+    .glass-btn {
+      background: rgba(56, 50, 86, 0.92);
+    }
+    .glass-btn-subtle,
+    .glass-badge {
+      background: rgba(34, 30, 56, 0.9);
+    }
   }
 }
 
@@ -508,6 +491,108 @@
   animation: skeleton-shimmer 1.4s ease-in-out infinite;
 }
 
+/* Silver Chrome Shiny Glow Effect (Navbar Brand Wordmark) */
+@keyframes silver-chrome-shimmer {
+  0%,
+  12% {
+    background-position: 145% 0%, 0% 0%;
+  }
+  52%,
+  100% {
+    background-position: -45% 0%, 0% 0%;
+  }
+}
+
+@keyframes silver-glow-breathe {
+  0%,
+  100% {
+    opacity: 0.78;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes silver-halo-breathe {
+  0%,
+  100% {
+    opacity: 0.62;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+.silver-chrome-glow {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  padding: 0.06em 0.14em;
+  margin: -0.06em -0.14em;
+  background-image:
+    linear-gradient(
+      112deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0) 38%,
+      rgba(255, 255, 255, 0.96) 49%,
+      rgba(255, 255, 255, 1) 50%,
+      rgba(244, 247, 255, 0.92) 51%,
+      rgba(255, 255, 255, 0) 62%,
+      rgba(255, 255, 255, 0) 100%
+    ),
+    linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #ffffff 24%,
+      #e5e8f0 46%,
+      #a1a8b8 54%,
+      #dfe3ed 76%,
+      #ffffff 100%
+    );
+  background-size: 260% 100%, 100% 100%;
+  background-position: 145% 0%, 0% 0%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: silver-chrome-shimmer 7.8s ease-in-out infinite;
+}
+
+.silver-chrome-glow::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  z-index: -1;
+  pointer-events: none;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow:
+    0 0 4px rgba(255, 255, 255, 0.56),
+    0 0 11px rgba(255, 255, 255, 0.34),
+    0 0 22px rgba(235, 240, 255, 0.22),
+    0 0 38px rgba(218, 226, 255, 0.12);
+  animation: silver-glow-breathe 6.5s ease-in-out infinite;
+}
+
+.silver-chrome-glow::after {
+  content: "";
+  position: absolute;
+  inset: -6px -14px;
+  z-index: -2;
+  pointer-events: none;
+  border-radius: 9999px;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(232, 236, 255, 0.07) 48%,
+    rgba(255, 255, 255, 0) 76%
+  );
+  filter: blur(8px);
+  animation: silver-halo-breathe 6.5s ease-in-out infinite;
+}
+
 /* Marquee Pause on Hover */
 .marquee-pausable:hover .ticker-track-left,
 .marquee-pausable:hover .ticker-track-right {
@@ -542,8 +627,15 @@
   .liquid-glass-caustic-b,
   .hero-keyword-shimmer,
   .animate-magnetic-ripple,
-  .skeleton-shimmer {
+  .skeleton-shimmer,
+  .silver-chrome-glow,
+  .silver-chrome-glow::before,
+  .silver-chrome-glow::after {
     animation: none !important;
     transform: none !important;
+  }
+
+  .silver-chrome-glow {
+    background-position: 0% 0%;
   }
 }

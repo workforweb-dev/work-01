@@ -130,8 +130,23 @@ export function LiveNeonWallpaper() {
       connection?: { saveData?: boolean };
     };
 
-    let width = window.innerWidth;
-    let height = window.innerHeight;
+    const readViewportSize = () => {
+      const parent = canvas.parentElement;
+      return {
+        w: Math.max(
+          1,
+          parent?.clientWidth || document.documentElement.clientWidth || window.innerWidth
+        ),
+        h: Math.max(
+          1,
+          parent?.clientHeight || document.documentElement.clientHeight || window.innerHeight
+        ),
+      };
+    };
+
+    const initialSize = readViewportSize();
+    let width = initialSize.w;
+    let height = initialSize.h;
     let quality: WallpaperQualityConfig = resolveWallpaperQuality({
       width,
       hardwareConcurrency: navigator.hardwareConcurrency,
@@ -153,8 +168,9 @@ export function LiveNeonWallpaper() {
     }));
 
     const updateCanvasSize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
+      const next = readViewportSize();
+      width = next.w;
+      height = next.h;
       quality = resolveWallpaperQuality({
         width,
         hardwareConcurrency: navigator.hardwareConcurrency,
@@ -166,8 +182,6 @@ export function LiveNeonWallpaper() {
       const dpr = Math.min(window.devicePixelRatio || 1, quality.maxDpr);
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.imageSmoothingEnabled = true;
     };
@@ -449,6 +463,7 @@ export function LiveNeonWallpaper() {
     }
 
     window.addEventListener('resize', handleResize);
+    window.visualViewport?.addEventListener('resize', handleResize);
     document.addEventListener('visibilitychange', handleVisibilityChange);
     motionQuery.addEventListener('change', handleMotionChange);
 
@@ -456,6 +471,7 @@ export function LiveNeonWallpaper() {
       stopLoop();
       resizeObserver?.disconnect();
       window.removeEventListener('resize', handleResize);
+      window.visualViewport?.removeEventListener('resize', handleResize);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       motionQuery.removeEventListener('change', handleMotionChange);
     };

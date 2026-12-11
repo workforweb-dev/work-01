@@ -140,7 +140,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-transparent text-white overflow-x-clip">
+      <div className="relative min-h-screen min-h-dvh bg-transparent text-white overflow-x-clip">
         <CustomCursor />
         <LiveNeonWallpaper />
 
@@ -168,14 +168,14 @@ export default function App() {
           onOpenBooking={() => setBookingOpen(true)}
         />
 
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false} mode="wait">
           {activeRoute === 'home' ? (
             <motion.div
               key="route-home"
-              initial={{ opacity: 0, scale: 0.985 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.35, ease: MOTION_EASING.easeOut }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.28, ease: MOTION_EASING.easeOut }}
               className="relative z-10"
             >
               <main>
@@ -218,10 +218,10 @@ export default function App() {
             <motion.div
               key="route-studio"
               data-testid="studio-hub-view"
-              initial={{ opacity: 0, scale: 0.985 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.35, ease: MOTION_EASING.easeOut }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.28, ease: MOTION_EASING.easeOut }}
               className="relative z-10 pt-24 sm:pt-28"
             >
               <main>

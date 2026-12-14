@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
+import { SplitHeading } from './SplitHeading';
 
 interface StoryChapter {
   id: string;
@@ -100,13 +101,14 @@ export function ParallaxStorySection() {
         className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8"
       >
         <div className="mx-auto max-w-6xl glass-panel p-6 sm:p-10 space-y-6">
-          <h2
+          <SplitHeading
+            as="h2"
             id="parallax-story-heading"
             className="gradient-text text-3xl sm:text-4xl font-semibold tracking-tight"
           >
             From Script to{' '}
             <span className="font-serif italic font-semibold">Final Master</span>
-          </h2>
+          </SplitHeading>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {CHAPTERS.map((chapter) => (
               <div
@@ -138,13 +140,14 @@ export function ParallaxStorySection() {
               <p className="text-xs font-medium tracking-widest text-violet-300 uppercase mb-2">
                 Production Pipeline
               </p>
-              <h2
+              <SplitHeading
+                as="h2"
                 id="parallax-story-heading"
                 className="gradient-text text-2xl sm:text-3xl font-semibold tracking-tight mb-4 sm:mb-5 text-balance"
               >
                 Built Like a{' '}
                 <span className="font-serif italic font-semibold">Film Unit</span>
-              </h2>
+              </SplitHeading>
 
               {/* Interactive Chapter Progress Switcher */}
               <div

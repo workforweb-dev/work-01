@@ -392,20 +392,17 @@
   will-change: transform;
 }
 
-/* Scroll-Triggered Reveal (600ms, cubic-bezier(0.22, 1, 0.36, 1), 24px slide) */
-.scroll-reveal-block {
-  opacity: 0;
-  transform: translate3d(0, 24px, 0);
-  transition:
-    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
+/* GSAP SplitText Line-Mask Reveal & Descender Breathing Room */
+.clipzo-split-line-mask {
+  padding: 0 0.1em;
+  margin: -0.08em -0.1em -0.22em;
 }
 
-.scroll-reveal-block.is-revealed {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  will-change: auto;
+.clipzo-split-line {
+  padding-top: 0.08em;
+  padding-bottom: 0.22em;
+  margin: 0;
+  will-change: transform;
 }
 
 /* Neon Purple Heading Gradient Text */
@@ -419,39 +416,80 @@
   filter: drop-shadow(0 0 12px rgba(190, 70, 255, 0.6));
 }
 
-.gradient-text-slice {
+/* Move background-clip onto each split line so overflow:clip masks never hide gradient text */
+.is-split-heading.gradient-text {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: currentColor;
+  color: #ffffff;
+}
+
+.is-split-heading.gradient-text .clipzo-split-line {
   background: linear-gradient(90deg, #F6D5FF 0%, #DD7CFF 50%, #A83CFF 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
+}
+
+.clipzo-violet-gradient-text {
+  background: linear-gradient(
+    100deg,
+    #FFFFFF 0%,
+    #E9D5FF 35%,
+    #C084FC 65%,
+    #9333EA 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.15));
+}
+
+/* Mouse-Only Text Link Hover Underline (1px hairline, left-to-right, 200ms) */
+.link-underline-trigger .link-underline-text {
+  position: relative;
   display: inline-block;
 }
 
-/* Hero Main Keyword Gradient Shimmer Sweep (Once on Load) */
-@keyframes hero-keyword-shimmer {
-  0% {
-    background-position: 180% 50%;
+@media (hover: hover) and (pointer: fine) {
+  .link-underline-trigger .link-underline-text::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+    will-change: transform;
+    pointer-events: none;
   }
-  100% {
-    background-position: -40% 50%;
+
+  .link-underline-trigger:hover .link-underline-text::after,
+  .link-underline-trigger:focus-visible .link-underline-text::after {
+    transform: scaleX(1);
   }
 }
 
-.hero-keyword-shimmer {
-  background-image: linear-gradient(
-    110deg,
-    #F6D5FF 0%,
-    #DD7CFF 35%,
-    #ffffff 50%,
-    #A83CFF 65%,
-    #F6D5FF 100%
-  );
-  background-size: 240% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: hero-keyword-shimmer 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.45s 1 forwards;
+/* Hide native browser cursor across website container & all child elements while CustomCursor is active */
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html,
+  body,
+  #root,
+  .clipzo-app-shell,
+  .clipzo-app-shell *:not([data-testid="custom-cursor"]):not([data-testid="custom-cursor"] *),
+  .clipzo-app-shell *:not([data-testid="custom-cursor"]):not([data-testid="custom-cursor"] *)::before,
+  .clipzo-app-shell *:not([data-testid="custom-cursor"]):not([data-testid="custom-cursor"] *)::after,
+  .clipzo-app-shell *:not([data-testid="custom-cursor"]):not([data-testid="custom-cursor"] *):hover,
+  .clipzo-app-shell *:not([data-testid="custom-cursor"]):not([data-testid="custom-cursor"] *):active,
+  .clipzo-app-shell *:not([data-testid="custom-cursor"]):not([data-testid="custom-cursor"] *):focus {
+    cursor: none !important;
+  }
 }
 
 /* Magnetic Button Click Ripple */
@@ -809,12 +847,6 @@
     scroll-behavior: auto;
   }
 
-  .scroll-reveal-block {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
-
   .mobile-capsule-shell,
   .mobile-capsule-rim,
   .gallery-flow-up,
@@ -829,7 +861,6 @@
   .liquid-glass-sheen,
   .liquid-glass-caustic-a,
   .liquid-glass-caustic-b,
-  .hero-keyword-shimmer,
   .animate-magnetic-ripple,
   .skeleton-shimmer,
   .silver-chrome-glow,
@@ -843,6 +874,17 @@
   .desktop-live-wave-surge {
     animation: none !important;
     transform: none !important;
+  }
+
+  .link-underline-trigger .link-underline-text::after {
+    transform: scaleX(1) !important;
+    opacity: 0;
+    transition: opacity 200ms ease !important;
+  }
+
+  .link-underline-trigger:hover .link-underline-text::after,
+  .link-underline-trigger:focus-visible .link-underline-text::after {
+    opacity: 1;
   }
 
   .mobile-live-wave-aura,

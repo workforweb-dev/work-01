@@ -2,11 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { ArrowLeft } from 'lucide-react';
 import { AboutVisionSection } from './components/AboutVisionSection';
-import { BenefitsSection } from './components/BenefitsSection';
 import { BookingModal } from './components/BookingModal';
 import { ContactFooterSection } from './components/ContactFooterSection';
 import { CustomCursor } from './components/CustomCursor';
 import { DesignTickersSection } from './components/DesignTickersSection';
+import { FinalIDCardSection } from './components/FinalIDCardSection';
 import { HeroSection } from './components/HeroSection';
 import { InfiniteFlowGallery } from './components/InfiniteFlowGallery';
 import { LiveNeonWallpaper } from './components/LiveNeonWallpaper';
@@ -15,10 +15,10 @@ import { ParallaxStorySection } from './components/ParallaxStorySection';
 import { ProjectChoreographySection } from './components/ProjectChoreographySection';
 import { ReelLightboxModal } from './components/ReelLightboxModal';
 import { ReelShowcaseSection } from './components/ReelShowcaseSection';
-import { ScrollReveal } from './components/ScrollReveal';
-import { ServicesSection } from './components/ServicesSection';
+import { SplitHeading } from './components/SplitHeading';
 import { StatsSection } from './components/StatsSection';
 import { StudioDashboardSection } from './components/StudioDashboardSection';
+import { TeamFeaturesSection } from './components/TeamFeaturesSection';
 import { TiltShowcaseSection } from './components/TiltShowcaseSection';
 import { ReelItem } from './data/reels';
 import { MOTION_EASING } from './utils/motionSystem';
@@ -140,7 +140,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen min-h-dvh bg-transparent text-white overflow-x-clip">
+      <div className="clipzo-app-shell relative min-h-screen min-h-dvh bg-transparent text-white overflow-x-clip">
         <CustomCursor />
         <LiveNeonWallpaper />
 
@@ -181,35 +181,21 @@ export default function App() {
               <main>
                 <HeroSection onCheckPortfolio={() => handleNavigateSection('portfolio')} />
 
-                <ScrollReveal>
-                  <StatsSection />
-                </ScrollReveal>
+                <StatsSection />
 
                 <ParallaxStorySection />
 
-                <ScrollReveal>
-                  <ReelShowcaseSection onSelectReel={(reel) => setSelectedReel(reel)} />
-                </ScrollReveal>
+                <ReelShowcaseSection onSelectReel={(reel) => setSelectedReel(reel)} />
 
-                <ScrollReveal>
-                  <ServicesSection />
-                </ScrollReveal>
+                <TeamFeaturesSection />
 
-                <ScrollReveal>
-                  <InfiniteFlowGallery />
-                </ScrollReveal>
+                <InfiniteFlowGallery />
 
-                <ScrollReveal>
-                  <BenefitsSection onBookCall={() => setBookingOpen(true)} />
-                </ScrollReveal>
+                <AboutVisionSection />
 
-                <ScrollReveal>
-                  <AboutVisionSection />
-                </ScrollReveal>
+                <DesignTickersSection />
 
-                <ScrollReveal>
-                  <DesignTickersSection />
-                </ScrollReveal>
+                <FinalIDCardSection onWorkTogether={() => handleNavigateSection('contact')} />
               </main>
 
               <ContactFooterSection onNavigate={handleNavigateSection} />
@@ -230,10 +216,13 @@ export default function App() {
                     <p className="text-xs font-medium tracking-widest text-violet-300 uppercase">
                       Studio Hub · Client Workspace
                     </p>
-                    <h1 className="mt-1 text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+                    <SplitHeading
+                      as="h1"
+                      className="mt-1 text-3xl sm:text-4xl font-semibold tracking-tight text-white"
+                    >
                       Production Control &amp;{' '}
                       <span className="font-serif italic text-violet-300">Retainer Tiers</span>
-                    </h1>
+                    </SplitHeading>
                   </div>
                   <button
                     type="button"

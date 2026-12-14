@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CalendarClock, Clapperboard, MapPin, Users } from 'lucide-react';
+import { SplitHeading } from './SplitHeading';
 
 const POST_PRODUCTION_STACK = [
   'After Effects',
@@ -64,72 +65,20 @@ export function AboutVisionSection() {
             {/* Right: Narrative & Leadership Credentials */}
             <div className="lg:col-span-7 flex flex-col justify-between gap-6">
               <div>
-                <h2
+                <SplitHeading
+                  as="h2"
                   id="vision-heading"
                   className="gradient-text text-3xl sm:text-4xl font-semibold tracking-tight text-balance"
                 >
                   Independent Creators,{' '}
                   <span className="font-serif italic font-semibold">Collective Vision.</span>
-                </h2>
+                </SplitHeading>
 
                 <p className="mt-4 text-sm sm:text-base text-zinc-300 leading-relaxed">
                   Clipzo Studio × Krismatics X brings together a dedicated 10+ member crew of
                   cinematographers, directors, motion editors, and digital architects operating across
                   Bhopal, Indore, and pan-India shoots.
                 </p>
-
-                {/* Dual Split Profile Card */}
-                <div className="mt-6 glass-inset rounded-2xl overflow-hidden grid grid-cols-2 divide-x divide-white/15">
-                  <div className="p-3 min-[375px]:p-4 sm:p-5 flex flex-col justify-between transition-colors duration-200 hover:bg-white/[0.035]">
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <div
-                          aria-hidden="true"
-                          className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-violet-400/25 via-fuchsia-400/10 to-white/5 border border-white/20 flex items-center justify-center text-xs sm:text-sm font-semibold tracking-tight text-violet-100 shadow-inner"
-                        >
-                          KM
-                        </div>
-                        <span className="text-[11px] font-mono tabular-nums text-zinc-300/85">
-                          01
-                        </span>
-                      </div>
-                      <div className="mt-3 text-sm sm:text-base font-semibold tracking-tight text-white">
-                        Krishna Mali
-                      </div>
-                      <div className="mt-0.5 font-serif italic text-xs sm:text-sm text-violet-200/90">
-                        Director &amp; Editor
-                      </div>
-                    </div>
-                    <div className="mt-3 pt-2.5 border-t border-white/10 text-[10.5px] sm:text-xs text-zinc-200/85 leading-snug">
-                      Story · Cinema Cuts
-                    </div>
-                  </div>
-
-                  <div className="p-3 min-[375px]:p-4 sm:p-5 flex flex-col justify-between transition-colors duration-200 hover:bg-white/[0.035]">
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <div
-                          aria-hidden="true"
-                          className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-fuchsia-400/25 via-violet-400/10 to-white/5 border border-white/20 flex items-center justify-center text-xs sm:text-sm font-semibold tracking-tight text-violet-100 shadow-inner"
-                        >
-                          HR
-                        </div>
-                        <span className="text-[11px] font-mono tabular-nums text-zinc-300/85">
-                          02
-                        </span>
-                      </div>
-                      <div className="mt-3 text-sm sm:text-base font-semibold tracking-tight text-white">
-                        Harsh Rai
-                      </div>
-                      <div className="mt-0.5 font-serif italic text-xs sm:text-sm text-violet-200/90">
-                        Visual &amp; Reel Maker
-                      </div>
-                    </div>
-                    <div className="mt-3 pt-2.5 border-t border-white/10 text-[10.5px] sm:text-xs text-zinc-200/85 leading-snug">
-                      Kinetics · Reel Craft
-                    </div>
-                  </div>
-                </div>
               </div>
 
               {/* Capability Cards (2x2 Grid) */}
@@ -196,24 +145,24 @@ export function AboutVisionSection() {
               </div>
             </div>
           </div>
+        </div>
 
-          {/* What We've Delivered */}
-          <div className="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <span className="text-xs font-medium tracking-widest text-zinc-400 uppercase shrink-0">
-              What We’ve Delivered
-            </span>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-zinc-200">
-              {DELIVERED_FORMATS.map((format, index) => (
-                <React.Fragment key={format}>
-                  <span className="font-medium text-white">{format}</span>
-                  {index < DELIVERED_FORMATS.length - 1 && (
-                    <span aria-hidden="true" className="text-violet-400">
-                      /
-                    </span>
-                  )}
-                </React.Fragment>
-              ))}
-            </div>
+        {/* Separate Container: What We've Delivered */}
+        <div className="glass-card rounded-3xl px-5 py-4 sm:px-8 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+          <span className="text-xs font-medium tracking-widest text-zinc-400 uppercase shrink-0">
+            What We’ve Delivered
+          </span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-zinc-200">
+            {DELIVERED_FORMATS.map((format, index) => (
+              <React.Fragment key={format}>
+                <span className="font-medium text-white">{format}</span>
+                {index < DELIVERED_FORMATS.length - 1 && (
+                  <span aria-hidden="true" className="text-violet-400">
+                    /
+                  </span>
+                )}
+              </React.Fragment>
+            ))}
           </div>
         </div>
 

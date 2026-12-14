@@ -1,18 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Eye, Maximize2, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { REEL_CATEGORIES, ReelCategory, ReelItem } from '../data/reels';
 import { computeCarouselScrollTarget, toggleReelAudioId } from '../utils/portfolio';
 import { studioAudio } from '../utils/ambientAudio';
+import { SplitHeading } from './SplitHeading';
 
 interface ReelShowcaseSectionProps {
-  onSelectReel: (reel: ReelItem) => void;
+  onSelectReel?: (reel: ReelItem) => void;
 }
 
 interface CategoryCarouselProps {
   category: ReelCategory;
   unmutedReelId: string | null;
   onToggleAudio: (reel: ReelItem) => void;
-  onOpenReel: (reel: ReelItem) => void;
 }
 
 function ReelCard({
@@ -21,16 +21,33 @@ function ReelCard({
   isUnmuted,
   onTogglePlay,
   onToggleAudio,
-  onOpenReel,
 }: {
   reel: ReelItem;
   isPlaying: boolean;
   isUnmuted: boolean;
   onTogglePlay: (id: string) => void;
   onToggleAudio: (reel: ReelItem) => void;
-  onOpenReel: (reel: ReelItem) => void;
 }) {
   const [imgError, setImgError] = useState(false);
+  const [videoError, setVideoError] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    setVideoError(false);
+  }, [reel.videoSrc]);
+
+  useEffect(() => {
+    const videoEl = videoRef.current;
+    if (!videoEl || !reel.videoSrc || videoError) return;
+    videoEl.muted = !isUnmuted;
+    if (isPlaying) {
+      videoEl.play().catch(() => {
+        // Autoplay may be blocked by browser policy until interaction
+      });
+    } else {
+      videoEl.pause();
+    }
+  }, [isPlaying, isUnmuted, reel.videoSrc, videoError]);
 
   return (
     <article
@@ -38,8 +55,22 @@ function ReelCard({
       className="group relative shrink-0 snap-start w-[184px] sm:w-[216px] rounded-2xl overflow-hidden border border-white/20 bg-zinc-950/70 transition-transform duration-200 hover:-translate-y-1 hover:border-white/35"
       style={{ aspectRatio: '9 / 16' }}
     >
-      {/* Visual Still + Simulated Cinema Motion Scale when Playing */}
-      {!imgError ? (
+      {/* Embedded Video (when provided & reachable) or Visual Still + Simulated Cinema Motion */}
+      {reel.videoSrc && !videoError ? (
+        <video
+          ref={videoRef}
+          src={reel.videoSrc}
+          poster={reel.imageSrc}
+          playsInline
+          loop
+          muted={!isUnmuted}
+          autoPlay={isPlaying}
+          preload="metadata"
+          onError={() => setVideoError(true)}
+          aria-label={`${reel.title} — ${reel.client}`}
+          className={`h-full w-full object-cover ${reel.cropPosition}`}
+        />
+      ) : !imgError ? (
         <img
           src={reel.imageSrc}
           alt={`${reel.title} — ${reel.client}`}
@@ -64,41 +95,24 @@ function ReelCard({
       />
 
       {/* Top Controls Row */}
-      <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 z-20">
-        <span className="glass-badge text-[11px] font-medium text-white rounded-full px-2.5 py-1 tabular-nums">
-          {reel.duration}
-        </span>
+      <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-end gap-2 z-20">
 
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleAudio(reel);
-            }}
-            aria-label={isUnmuted ? `Mute audio for ${reel.title}` : `Unmute audio for ${reel.title}`}
-            aria-pressed={isUnmuted}
-            className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
-              isUnmuted
-                ? 'glass-btn border-white/45 text-white'
-                : 'glass-btn-subtle text-zinc-100 hover:bg-white/[0.2] hover:text-white'
-            }`}
-          >
-            {isUnmuted ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-          </button>
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenReel(reel);
-            }}
-            aria-label={`Expand ${reel.title}`}
-            className="glass-btn-subtle flex h-9 w-9 items-center justify-center rounded-full text-zinc-100 transition-colors hover:bg-white/[0.2] hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-          >
-            <Maximize2 className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleAudio(reel);
+          }}
+          aria-label={isUnmuted ? `Mute audio for ${reel.title}` : `Unmute audio for ${reel.title}`}
+          aria-pressed={isUnmuted}
+          className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+            isUnmuted
+              ? 'glass-btn border-white/45 text-white'
+              : 'glass-btn-subtle text-zinc-100 hover:bg-white/[0.2] hover:text-white'
+          }`}
+        >
+          {isUnmuted ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+        </button>
       </div>
 
       {/* Center Play / Pause Button */}
@@ -116,29 +130,6 @@ function ReelCard({
           {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
         </span>
       </button>
-
-      {/* Bottom Metadata & Playback Bar */}
-      <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-20 p-3">
-        <div className="flex items-center gap-1.5 text-[11px] text-zinc-300 mb-1 tabular-nums">
-          <Eye className="w-3 h-3 text-violet-300" />
-          <span>{reel.views}</span>
-          <span aria-hidden="true">·</span>
-          <span className="truncate">{reel.location}</span>
-        </div>
-        <h4 className="text-sm font-semibold text-white leading-snug line-clamp-1">
-          {reel.title}
-        </h4>
-        <p className="text-xs text-zinc-300/85 line-clamp-1">{reel.client}</p>
-
-        {/* Playback progress bar */}
-        <div className="mt-2.5 h-[2px] w-full overflow-hidden rounded-full bg-white/20">
-          <div
-            className={`h-full w-full bg-violet-300 ${
-              isPlaying ? 'animate-reel-progress' : 'scale-x-[0.18]'
-            }`}
-          />
-        </div>
-      </div>
     </article>
   );
 }
@@ -147,7 +138,6 @@ function CategoryCarousel({
   category,
   unmutedReelId,
   onToggleAudio,
-  onOpenReel,
 }: CategoryCarouselProps) {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -275,7 +265,6 @@ function CategoryCarousel({
               isUnmuted={isUnmuted}
               onTogglePlay={handleTogglePlay}
               onToggleAudio={onToggleAudio}
-              onOpenReel={onOpenReel}
             />
           );
         })}
@@ -284,7 +273,7 @@ function CategoryCarousel({
   );
 }
 
-export function ReelShowcaseSection({ onSelectReel }: ReelShowcaseSectionProps) {
+export function ReelShowcaseSection(_props: ReelShowcaseSectionProps) {
   const [unmutedReelId, setUnmutedReelId] = useState<string | null>(null);
   const [activeJumpId, setActiveJumpId] = useState<string>(REEL_CATEGORIES[0].id);
 
@@ -328,13 +317,14 @@ export function ReelShowcaseSection({ onSelectReel }: ReelShowcaseSectionProps) 
             <p className="text-xs font-medium tracking-widest text-violet-300 uppercase mb-2">
               Selected Productions
             </p>
-            <h2
+            <SplitHeading
+              as="h2"
               id="portfolio-heading"
               className="gradient-text text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-balance"
             >
               Curated Reel{' '}
               <span className="font-serif italic font-semibold">Showcase</span>
-            </h2>
+            </SplitHeading>
           </div>
 
           {/* Interactive Category Quick-Jump Tabs */}
@@ -368,7 +358,6 @@ export function ReelShowcaseSection({ onSelectReel }: ReelShowcaseSectionProps) 
                 category={category}
                 unmutedReelId={unmutedReelId}
                 onToggleAudio={handleToggleAudio}
-                onOpenReel={onSelectReel}
               />
             </div>
           ))}

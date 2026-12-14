@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { DIAGONAL_GALLERY_COLUMNS, GalleryCard } from '../data/gallery';
+import { SplitHeading } from './SplitHeading';
 
 const ASPECT_MAP: Record<GalleryCard['aspect'], string> = {
   '4/5': '4 / 5',
@@ -102,10 +103,13 @@ export function InfiniteFlowGallery() {
         <p className="text-xs font-medium tracking-widest text-violet-300 uppercase mb-2">
           In Motion
         </p>
-        <h2 className="gradient-text text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight">
+        <SplitHeading
+          as="h2"
+          className="gradient-text text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight"
+        >
           Every Frame Engineered for{' '}
           <span className="font-serif italic font-semibold">Retention</span>
-        </h2>
+        </SplitHeading>
       </div>
 
       {/* 3D Tilted Infinite Flow Viewport */}

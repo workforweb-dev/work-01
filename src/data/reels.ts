@@ -19,6 +19,7 @@ export interface ReelItem {
   fps: string;
   gradeTone: string;
   imageSrc: string;
+  videoSrc?: string;
   accentOverlay: string;
   cropPosition: string;
   audioTempoBpm: number;
@@ -50,6 +51,7 @@ export const REEL_CATEGORIES: ReelCategory[] = [
         fps: '60fps · 4K',
         gradeTone: 'Violet Haze',
         imageSrc: media.reelEventsProgram,
+        videoSrc: 'https://yourimageshare.com/ib/oOwd4bUNzR.mp4',
         accentOverlay: 'from-violet-500/35 via-transparent to-black/85',
         cropPosition: 'object-center',
         audioTempoBpm: 124,

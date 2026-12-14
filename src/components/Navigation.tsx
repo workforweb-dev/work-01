@@ -193,10 +193,10 @@ export function Navigation({
                 />
               </span>
               <span
-                data-text="Clipzo Studio × Krismatics"
+                data-text="Krismatics × Clipzo`Studio"
                 className="silver-chrome-glow font-serif italic text-base md:text-sm lg:text-lg font-semibold tracking-tight"
               >
-                Clipzo Studio × Krismatics
+                Krismatics × Clipzo`Studio
               </span>
             </a>
 
@@ -219,11 +219,11 @@ export function Navigation({
                     href={item.href}
                     onClick={(e) => handleHeaderAction(e, item)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`relative z-10 flex h-9 items-center justify-center px-3.5 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-200 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+                    className={`link-underline-trigger relative z-10 flex h-9 items-center justify-center px-3.5 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-200 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
                       isActive ? 'text-white' : 'text-zinc-300 hover:text-white'
                     }`}
                   >
-                    {item.label}
+                    <span className="link-underline-text">{item.label}</span>
                   </a>
                 );
               })}

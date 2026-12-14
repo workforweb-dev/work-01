@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import media from '../assets/media.json';
 import { REEL_CATEGORIES, ReelItem } from '../data/reels';
+import { SplitHeading } from './SplitHeading';
 
 interface ChoreographyProject {
   id: string;
@@ -81,13 +82,14 @@ export function ProjectChoreographySection({ onSelectReel }: ProjectChoreography
           <p className="text-xs font-medium tracking-widest text-violet-300 uppercase mb-2">
             Signature Archive
           </p>
-          <h2
+          <SplitHeading
+            as="h2"
             id="choreography-heading"
             className="text-3xl sm:text-4xl font-semibold tracking-tight text-white text-balance"
           >
             Spotlight{' '}
             <span className="font-serif italic font-semibold text-violet-300">Case Studies</span>
-          </h2>
+          </SplitHeading>
         </div>
 
         {/* 3-Column Project Grid with Sibling Dim/Blur & Image Zoom Choreography */}

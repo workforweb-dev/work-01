@@ -98,7 +98,7 @@ export function ContactFooterSection({ onNavigate }: ContactFooterSectionProps) 
             <div className="flex items-center gap-2.5">
               <ClickframeMark className="h-8 w-12 shrink-0" />
               <span className="font-serif italic text-xl font-semibold text-white">
-                Clipzo Studio × Krismatics
+                Krismatics × Clipzo`Studio
               </span>
             </div>
             <p className="text-sm text-zinc-400 max-w-xs leading-relaxed">
@@ -117,27 +117,27 @@ export function ContactFooterSection({ onNavigate }: ContactFooterSectionProps) 
                 <a
                   href="#vision"
                   onClick={(e) => handleNav(e, 'vision')}
-                  className="inline-flex min-h-[44px] items-center text-sm font-medium text-zinc-200 hover:text-violet-300 transition-colors"
+                  className="link-underline-trigger inline-flex min-h-[44px] items-center text-sm font-medium text-zinc-200 hover:text-violet-300 transition-colors"
                 >
-                  About Us
+                  <span className="link-underline-text">About Us</span>
                 </a>
               </li>
               <li>
                 <a
                   href="#contact"
                   onClick={(e) => handleNav(e, 'contact')}
-                  className="inline-flex min-h-[44px] items-center text-sm font-medium text-zinc-200 hover:text-violet-300 transition-colors"
+                  className="link-underline-trigger inline-flex min-h-[44px] items-center text-sm font-medium text-zinc-200 hover:text-violet-300 transition-colors"
                 >
-                  Contact Us
+                  <span className="link-underline-text">Contact Us</span>
                 </a>
               </li>
               <li>
                 <a
                   href="#portfolio"
                   onClick={(e) => handleNav(e, 'portfolio')}
-                  className="inline-flex min-h-[44px] items-center text-sm font-medium text-zinc-200 hover:text-violet-300 transition-colors"
+                  className="link-underline-trigger inline-flex min-h-[44px] items-center text-sm font-medium text-zinc-200 hover:text-violet-300 transition-colors"
                 >
-                  Portfolio
+                  <span className="link-underline-text">Portfolio</span>
                 </a>
               </li>
             </ul>
@@ -168,20 +168,20 @@ export function ContactFooterSection({ onNavigate }: ContactFooterSectionProps) 
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Clipzo Studio Instagram"
-              className="inline-flex min-h-[44px] items-center gap-1.5 text-zinc-300 hover:text-white transition-colors"
+              className="link-underline-trigger inline-flex min-h-[44px] items-center gap-1.5 text-zinc-300 hover:text-white transition-colors"
             >
               <Instagram className="w-4 h-4 text-violet-300" />
-              <span>{CONTACT_INFO.instagramPrimaryHandle}</span>
+              <span className="link-underline-text">{CONTACT_INFO.instagramPrimaryHandle}</span>
             </a>
             <a
               href={CONTACT_INFO.whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="WhatsApp Clipzo Studio"
-              className="inline-flex min-h-[44px] items-center gap-1.5 text-zinc-300 hover:text-white transition-colors"
+              className="link-underline-trigger inline-flex min-h-[44px] items-center gap-1.5 text-zinc-300 hover:text-white transition-colors"
             >
               <MessageCircle className="w-4 h-4 text-violet-300" />
-              <span>WhatsApp</span>
+              <span className="link-underline-text">WhatsApp</span>
             </a>
           </div>
         </div>

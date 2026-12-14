@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Calendar, Eye, Film, MapPin, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
 import { ReelItem } from '../data/reels';
 import { studioAudio } from '../utils/ambientAudio';
@@ -12,11 +12,14 @@ interface ReelLightboxModalProps {
 export function ReelLightboxModal({ reel, onClose, onBookSimilar }: ReelLightboxModalProps) {
   const [playing, setPlaying] = useState(true);
   const [audioOn, setAudioOn] = useState(false);
+  const [videoError, setVideoError] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
     if (!reel) return;
     setPlaying(true);
     setAudioOn(false);
+    setVideoError(false);
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -29,6 +32,19 @@ export function ReelLightboxModal({ reel, onClose, onBookSimilar }: ReelLightbox
       studioAudio.stop();
     };
   }, [reel, onClose]);
+
+  useEffect(() => {
+    const videoEl = videoRef.current;
+    if (!videoEl || !reel?.videoSrc || videoError) return;
+    videoEl.muted = !audioOn;
+    if (playing) {
+      videoEl.play().catch(() => {
+        // Autoplay may be blocked by browser policy until interaction
+      });
+    } else {
+      videoEl.pause();
+    }
+  }, [playing, audioOn, reel?.videoSrc, videoError]);
 
   if (!reel) return null;
 
@@ -71,14 +87,30 @@ export function ReelLightboxModal({ reel, onClose, onBookSimilar }: ReelLightbox
             className="relative mx-auto w-[220px] sm:w-[260px] overflow-hidden rounded-2xl border border-white/20 bg-zinc-950"
             style={{ aspectRatio: '9 / 16' }}
           >
-            <img
-              src={reel.imageSrc}
-              alt={reel.title}
-              referrerPolicy="no-referrer"
-              className={`h-full w-full object-cover ${reel.cropPosition} transition-transform duration-[4000ms] ${
-                playing ? 'scale-105' : 'scale-100'
-              }`}
-            />
+            {reel.videoSrc && !videoError ? (
+              <video
+                ref={videoRef}
+                src={reel.videoSrc}
+                poster={reel.imageSrc}
+                playsInline
+                loop
+                muted={!audioOn}
+                autoPlay={playing}
+                preload="metadata"
+                onError={() => setVideoError(true)}
+                aria-label={reel.title}
+                className={`h-full w-full object-cover ${reel.cropPosition}`}
+              />
+            ) : (
+              <img
+                src={reel.imageSrc}
+                alt={reel.title}
+                referrerPolicy="no-referrer"
+                className={`h-full w-full object-cover ${reel.cropPosition} transition-transform duration-[4000ms] ${
+                  playing ? 'scale-105' : 'scale-100'
+                }`}
+              />
+            )}
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute inset-0 bg-gradient-to-b ${reel.accentOverlay}`}

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { RefreshCw } from 'lucide-react';
 import { MOTION_SPRING } from '../utils/motionSystem';
+import { SplitHeading } from './SplitHeading';
 
 interface PipelineToggle {
   id: string;
@@ -154,13 +155,14 @@ export function StudioDashboardSection() {
               <p className="text-xs font-medium tracking-widest text-purple-300 uppercase mb-2">
                 AI-Assisted Production Suite
               </p>
-              <h2
+              <SplitHeading
+                as="h2"
                 id="dashboard-heading"
                 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-white"
               >
                 Real-Time Studio{' '}
                 <span className="font-serif italic font-semibold text-purple-300">Workflow</span>
-              </h2>
+              </SplitHeading>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">

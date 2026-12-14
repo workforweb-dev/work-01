@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, Check } from 'lucide-react';
 import { computeTiltAngles, TiltResult } from '../utils/motionSystem';
+import { SplitHeading } from './SplitHeading';
 
 interface PackageTier {
   id: string;
@@ -178,13 +179,14 @@ export function TiltShowcaseSection({ onBookPackage }: TiltShowcaseSectionProps)
           <p className="text-xs font-medium tracking-widest text-violet-300 uppercase mb-2">
             Retainer Scopes
           </p>
-          <h2
+          <SplitHeading
+            as="h2"
             id="packages-heading"
             className="text-3xl sm:text-4xl font-semibold tracking-tight text-white text-balance"
           >
             Production{' '}
             <span className="font-serif italic font-semibold text-violet-300">Tiers</span>
-          </h2>
+          </SplitHeading>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

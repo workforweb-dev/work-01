@@ -1,4 +1,5 @@
 import React from 'react';
+import { SplitHeading } from './SplitHeading';
 
 const ROW_ONE = [
   'Email Design',
@@ -48,13 +49,14 @@ export function DesignTickersSection() {
         <p className="text-xs font-medium tracking-widest text-violet-300 uppercase mb-2">
           Full-Spectrum Studio
         </p>
-        <h2
+        <SplitHeading
+          as="h2"
           id="tickers-heading"
           className="gradient-text text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight"
         >
           All your{' '}
           <span className="font-serif italic font-semibold">design needs.</span>
-        </h2>
+        </SplitHeading>
       </div>
 
       <div

@@ -1,53 +1,227 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'motion/react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import { SplitText } from 'gsap/SplitText';
 import { ArrowDownRight } from 'lucide-react';
-import { MOTION_EASING } from '../utils/motionSystem';
+import {
+  CLIPZO_QUINT_EASE,
+  HERO_TEXT_TIMING,
+  computeHeroButtonStartSec,
+  prefersReducedMotion,
+  registerGsapTextPlugins,
+  waitForFontsReady,
+} from '../utils/gsapTextMotion';
 import { LiquidMetalButton } from './ui/liquid-metal-button';
 
 interface HeroSectionProps {
   onCheckPortfolio: () => void;
 }
 
-const HEADLINE_WORDS = ['We', 'Design', 'Brands', 'That', 'Speak', 'Through'];
-
 export function HeroSection({ onCheckPortfolio }: HeroSectionProps) {
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const headlineRef = useRef<HTMLHeadingElement | null>(null);
-  const wordWrapRefs = useRef<Array<HTMLSpanElement | null>>([]);
-  const [gradientSlices, setGradientSlices] = useState<{
-    width: number;
-    offsets: number[];
-  } | null>(null);
+  const subheadingRef = useRef<HTMLParagraphElement | null>(null);
+  const ctaRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const headlineEl = headlineRef.current;
+    const subheadingEl = subheadingRef.current;
+    const ctaEl = ctaRef.current;
+    if (!headlineEl || !subheadingEl || !ctaEl) return;
+
+    registerGsapTextPlugins();
+
     let cancelled = false;
-    const measure = () => {
-      if (cancelled) return;
-      const container = headlineRef.current;
-      if (!container) return;
-      const width = container.clientWidth;
-      const offsets = wordWrapRefs.current.map((el) => (el ? el.offsetLeft : 0));
-      if (width > 0) {
-        setGradientSlices({ width, offsets });
-      }
+    let hasCompleted = false;
+    let splitInstance: SplitText | null = null;
+    let introTimeline: gsap.core.Timeline | null = null;
+
+    const reduced = prefersReducedMotion();
+
+    // Hide hero elements synchronously only once JS executes (never in static CSS)
+    gsap.set(headlineEl, { opacity: 0 });
+    gsap.set(subheadingEl, {
+      opacity: 0,
+      y: reduced ? 0 : HERO_TEXT_TIMING.subheadingOffsetPx,
+    });
+    gsap.set(ctaEl, {
+      opacity: 0,
+      y: reduced ? 0 : HERO_TEXT_TIMING.buttonOffsetPx,
+    });
+
+    const cleanupInterruptListeners = () => {
+      window.removeEventListener('wheel', onUserInterrupt, true);
+      window.removeEventListener('touchstart', onUserInterrupt, true);
+      window.removeEventListener('pointerdown', onUserInterrupt, true);
+      window.removeEventListener('scroll', onWindowScroll, true);
+      window.removeEventListener('keydown', onKeyInterrupt, true);
     };
 
-    measure();
-    const rafId = window.requestAnimationFrame(measure);
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
-    if (ro && headlineRef.current) ro.observe(headlineRef.current);
-    window.addEventListener('resize', measure);
+    const jumpToFinalState = () => {
+      if (hasCompleted) return;
+      hasCompleted = true;
+      cleanupInterruptListeners();
 
-    const fonts = document.fonts;
-    fonts?.ready.then(measure).catch(() => {});
-    fonts?.addEventListener?.('loadingdone', measure);
+      if (introTimeline) {
+        introTimeline.progress(1);
+        introTimeline = null;
+      }
+
+      if (splitInstance?.lines?.length) {
+        gsap.set(splitInstance.lines, { yPercent: 0, clearProps: 'transform' });
+      }
+      gsap.set([headlineEl, subheadingEl, ctaEl], {
+        opacity: 1,
+        y: 0,
+        clearProps: 'transform,opacity',
+      });
+    };
+
+    function onUserInterrupt() {
+      jumpToFinalState();
+    }
+
+    function onWindowScroll() {
+      if (window.scrollY > 2) {
+        jumpToFinalState();
+      }
+    }
+
+    function onKeyInterrupt(e: KeyboardEvent) {
+      if (['ArrowDown', 'PageDown', 'Space', ' ', 'End'].includes(e.key)) {
+        jumpToFinalState();
+      }
+    }
+
+    window.addEventListener('wheel', onUserInterrupt, { capture: true, passive: true });
+    window.addEventListener('touchstart', onUserInterrupt, { capture: true, passive: true });
+    window.addEventListener('pointerdown', onUserInterrupt, { capture: true, passive: true });
+    window.addEventListener('scroll', onWindowScroll, { capture: true, passive: true });
+    window.addEventListener('keydown', onKeyInterrupt, { capture: true });
+
+    const startIntro = async () => {
+      await waitForFontsReady();
+      if (cancelled) return;
+
+      if (hasCompleted) {
+        gsap.set([headlineEl, subheadingEl, ctaEl], {
+          opacity: 1,
+          y: 0,
+          clearProps: 'transform,opacity',
+        });
+        return;
+      }
+
+      if (reduced) {
+        gsap.set([headlineEl, subheadingEl, ctaEl], { y: 0, yPercent: 0 });
+        introTimeline = gsap.timeline({
+          onComplete: () => {
+            hasCompleted = true;
+            introTimeline = null;
+            cleanupInterruptListeners();
+            gsap.set([headlineEl, subheadingEl, ctaEl], { clearProps: 'transform,opacity' });
+          },
+        });
+        introTimeline.to(
+          [headlineEl, subheadingEl, ctaEl],
+          {
+            opacity: 1,
+            duration: HERO_TEXT_TIMING.reducedMotionFadeSec,
+            ease: 'none',
+          },
+          0
+        );
+        return;
+      }
+
+      headlineEl.classList.add('is-split-heading');
+      gsap.set(headlineEl, { opacity: 1 });
+
+      splitInstance = SplitText.create(headlineEl, {
+        type: 'lines',
+        mask: 'lines',
+        autoSplit: true,
+        linesClass: 'clipzo-split-line',
+        onSplit(self) {
+          if (hasCompleted) {
+            gsap.set(self.lines, { yPercent: 0, clearProps: 'transform' });
+            gsap.set([headlineEl, subheadingEl, ctaEl], {
+              opacity: 1,
+              y: 0,
+              clearProps: 'transform,opacity',
+            });
+            return undefined;
+          }
+
+          gsap.set(self.lines, { yPercent: HERO_TEXT_TIMING.headlineStartYPercent });
+          gsap.set(subheadingEl, {
+            opacity: 0,
+            y: HERO_TEXT_TIMING.subheadingOffsetPx,
+          });
+          gsap.set(ctaEl, {
+            opacity: 0,
+            y: HERO_TEXT_TIMING.buttonOffsetPx,
+          });
+
+          const tl = gsap.timeline({
+            onComplete: () => {
+              hasCompleted = true;
+              introTimeline = null;
+              cleanupInterruptListeners();
+              gsap.set([headlineEl, subheadingEl, ctaEl], {
+                clearProps: 'transform,opacity',
+              });
+              gsap.set(self.lines, { clearProps: 'transform' });
+            },
+          });
+
+          tl.to(
+            self.lines,
+            {
+              yPercent: 0,
+              duration: HERO_TEXT_TIMING.headlineDurationSec,
+              stagger: HERO_TEXT_TIMING.headlineStaggerSec,
+              ease: CLIPZO_QUINT_EASE,
+            },
+            0
+          );
+
+          tl.to(
+            subheadingEl,
+            {
+              opacity: 1,
+              y: 0,
+              duration: HERO_TEXT_TIMING.subheadingDurationSec,
+              ease: CLIPZO_QUINT_EASE,
+            },
+            HERO_TEXT_TIMING.subheadingDelaySec
+          );
+
+          tl.to(
+            ctaEl,
+            {
+              opacity: 1,
+              y: 0,
+              duration: HERO_TEXT_TIMING.buttonDurationSec,
+              ease: CLIPZO_QUINT_EASE,
+            },
+            computeHeroButtonStartSec()
+          );
+
+          introTimeline = tl;
+          return tl;
+        },
+      });
+    };
+
+    startIntro();
 
     return () => {
       cancelled = true;
-      window.cancelAnimationFrame(rafId);
-      ro?.disconnect();
-      window.removeEventListener('resize', measure);
-      fonts?.removeEventListener?.('loadingdone', measure);
+      cleanupInterruptListeners();
+      introTimeline?.kill();
+      splitInstance?.revert();
+      headlineEl.classList.remove('is-split-heading');
+      gsap.set([headlineEl, subheadingEl, ctaEl], { clearProps: 'transform,opacity' });
     };
   }, []);
 
@@ -62,20 +236,15 @@ export function HeroSection({ onCheckPortfolio }: HeroSectionProps) {
         data-testid="hero-glass-container"
         className="glass-hero relative mx-auto max-w-6xl overflow-hidden rounded-[40px] sm:rounded-[48px] px-5 py-8 sm:px-10 sm:py-12 lg:px-12 lg:py-14 flex flex-col items-center text-center"
       >
-        {/* Eyebrow Tag — 20px Frosted Glass Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: MOTION_EASING.easeOut }}
-          className="glass-badge inline-flex items-center gap-2.5 rounded-full px-2 py-1.5 mb-6"
-        >
+        {/* Eyebrow Tag — 20px Frosted Glass Badge (static, no intro animation) */}
+        <div className="glass-badge inline-flex items-center gap-2.5 rounded-full px-2 py-1.5 mb-6">
           <span className="rounded-full bg-white/[0.14] border border-white/25 px-3 py-0.5 text-xs font-semibold tracking-wider text-white tabular-nums">
             2026
           </span>
           <span className="pr-2.5 font-serif italic text-sm text-zinc-100">
             AI-Native Creative Studio
           </span>
-        </motion.div>
+        </div>
 
         {/* Ambient Neon Purple Backdrop Behind Heading */}
         <div
@@ -86,89 +255,32 @@ export function HeroSection({ onCheckPortfolio }: HeroSectionProps) {
           }}
         />
 
-        {/* Fluid Display Headline: Unified Neon Purple Gradient Across All Words + Masked Slide-Up Reveal */}
+        {/* Fluid Display Headline: Line-by-Line Mask Reveal via GSAP SplitText */}
         <h1
           ref={headlineRef}
           data-testid="hero-kinetic-headline"
           className="relative z-10 max-w-4xl font-semibold tracking-tight gradient-text leading-[1.08] text-balance"
           style={{ fontSize: 'clamp(2.35rem, 4.8vw, 4.5rem)' }}
         >
-          {HEADLINE_WORDS.map((word, index) => (
-            <span
-              key={`${word}-${index}`}
-              ref={(el) => {
-                wordWrapRefs.current[index] = el;
-              }}
-              className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em] mr-[0.26em]"
-            >
-              <motion.span
-                className="inline-block gradient-text-slice"
-                style={
-                  gradientSlices
-                    ? {
-                        backgroundSize: `${gradientSlices.width}px 100%`,
-                        backgroundPosition: `-${gradientSlices.offsets[index] ?? 0}px 0%`,
-                      }
-                    : undefined
-                }
-                initial={{ y: '108%', opacity: 0 }}
-                animate={{ y: '0%', opacity: 1 }}
-                transition={{
-                  duration: 0.55,
-                  delay: 0.1 + index * 0.065,
-                  ease: MOTION_EASING.easeOut,
-                }}
-              >
-                {word}
-              </motion.span>
-            </span>
-          ))}
-          <span
-            ref={(el) => {
-              wordWrapRefs.current[HEADLINE_WORDS.length] = el;
-            }}
-            className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em]"
-          >
-            <motion.span
-              className="inline-block font-serif italic font-semibold gradient-text-slice"
-              style={
-                gradientSlices
-                  ? {
-                      backgroundSize: `${gradientSlices.width}px 100%`,
-                      backgroundPosition: `-${gradientSlices.offsets[HEADLINE_WORDS.length] ?? 0}px 0%`,
-                    }
-                  : undefined
-              }
-              initial={{ y: '108%', opacity: 0 }}
-              animate={{ y: '0%', opacity: 1 }}
-              transition={{
-                duration: 0.6,
-                delay: 0.1 + HEADLINE_WORDS.length * 0.065,
-                ease: MOTION_EASING.easeOut,
-              }}
-            >
-              Visuals
-            </motion.span>
-          </span>
+          We Design Brands That Speak Through{' '}
+          <span className="font-serif italic font-semibold">Visuals</span>
         </h1>
 
         {/* Lead Subcopy */}
-        <motion.p
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.68, ease: MOTION_EASING.easeOut }}
+        <p
+          ref={subheadingRef}
+          data-testid="hero-subheading"
           className="mt-5 max-w-2xl text-base sm:text-lg text-zinc-200/90 leading-relaxed"
         >
           Studio-grade brand identities, high-retention reel production, and digital experiences
           crafted for ambitious startups, luxury showrooms, and creators across Bhopal, Indore, and
           India.
-        </motion.p>
+        </p>
 
         {/* Primary Liquid Metal CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.85, ease: MOTION_EASING.easeOut }}
+        <div
+          ref={ctaRef}
+          data-testid="hero-cta-wrap"
           className="mt-8 flex items-center justify-center"
         >
           <LiquidMetalButton
@@ -178,7 +290,7 @@ export function HeroSection({ onCheckPortfolio }: HeroSectionProps) {
             height={48}
             icon={<ArrowDownRight className="w-4 h-4" />}
           />
-        </motion.div>
+        </div>
 
         {/* Hero Visual: 1:1 on mobile, 12:5 Cinematic Studio Desk Master Photograph on tablet/desktop */}
         <div className="mt-10 sm:mt-12 w-full">

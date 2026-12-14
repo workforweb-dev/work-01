@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { interpolateCounterValue, MOTION_DURATIONS } from '../utils/motionSystem';
+import { SplitHeading } from './SplitHeading';
 
 interface StatCardItem {
   target: number;
@@ -110,13 +111,14 @@ export function StatsSection() {
     >
       <div className="mx-auto max-w-6xl space-y-6 sm:space-y-8">
         <div className="text-center mb-8 sm:mb-10">
-          <h2
+          <SplitHeading
+            as="h2"
             id="stats-heading"
             className="gradient-text text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-balance"
           >
             Turning Brands into{' '}
             <span className="font-serif italic font-semibold">Experience</span>
-          </h2>
+          </SplitHeading>
         </div>
 
         {/* 4 Counter Cards with Animated Progress Bars */}

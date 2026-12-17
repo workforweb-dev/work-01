@@ -162,10 +162,36 @@ export interface LanyardKinematicsResult {
   strapRotateZDeg: number;
   /** Distance from top fixed anchor to the metallic clasp joint (px) */
   effectiveStrapLength: number;
+  /** Subtle fabric stretch along the strap axis when pulled downward/sideways */
+  strapStretchScaleY: number;
+  /** Slight Poisson narrowing when fabric stretches */
+  strapStretchScaleX: number;
   /** Secondary rotation applied to the metallic clasp/connector joint (deg) */
   hookOffsetDeg: number;
   /** Compensated card rotateZ angle relative to the rotated strap (deg) */
   cardLocalRotateZDeg: number;
+}
+
+export type CardPointerGesture = 'pending' | 'drag' | 'scroll';
+
+/**
+ * Classifies pointer movement after pointerdown so mobile vertical swipes
+ * scroll the page naturally while horizontal/mouse drags swing the lanyard card.
+ */
+export function classifyCardPointerGesture(
+  dx: number,
+  dy: number,
+  pointerType: string,
+  thresholdPx = 6
+): CardPointerGesture {
+  const dist = Math.hypot(dx, dy);
+  if (dist < thresholdPx) {
+    return 'pending';
+  }
+  if (pointerType === 'touch' && Math.abs(dy) > Math.abs(dx) * 1.15) {
+    return 'scroll';
+  }
+  return 'drag';
 }
 
 export interface LanyardDeviceConfig {
@@ -194,7 +220,7 @@ export function resolveLanyardDeviceConfig(
       allowDrag: true,
       allowHoverTilt: false,
       allowIdleSway: true,
-      baseStrapLength: 96,
+      baseStrapLength: 72,
       swingScale: 0.78,
     };
   }
@@ -203,7 +229,7 @@ export function resolveLanyardDeviceConfig(
       allowDrag: true,
       allowHoverTilt: true,
       allowIdleSway: true,
-      baseStrapLength: 84,
+      baseStrapLength: 82,
       swingScale: 0.9,
     };
   }
@@ -231,18 +257,18 @@ export function createInitialLanyardState(settled = false): LanyardPhysicsState 
       yawVel: 0,
     };
   }
-  // Elevated entrance pose so the badge visibly drops onto the lanyard & settles naturally
+  // Elevated entrance pose so the badge drops visibly from above onto the lanyard & swings until settled
   return {
-    strapAngle: -0.145,
-    strapAngularVel: 0.42,
-    dropOffset: -52,
-    dropVel: 95,
-    cardRelativeAngle: 0.09,
-    cardRelativeVel: -0.25,
-    pitchX: 13.5,
-    pitchVel: -18,
-    yawY: -7.5,
-    yawVel: 14,
+    strapAngle: -0.21,
+    strapAngularVel: 0.58,
+    dropOffset: -118,
+    dropVel: 145,
+    cardRelativeAngle: 0.13,
+    cardRelativeVel: -0.34,
+    pitchX: 15,
+    pitchVel: -22,
+    yawY: -8.5,
+    yawVel: 16,
   };
 }
 
@@ -259,8 +285,11 @@ export function computeLanyardKinematics(params: {
 }): LanyardKinematicsResult {
   const { strapAngleRad, dropOffsetPx, cardRelativeAngleRad, baseStrapLength } = params;
   const safeBaseLen = Math.max(48, baseStrapLength);
-  // Subtle physical tautness along the strap axis
-  const effectiveStrapLength = clamp(safeBaseLen + dropOffsetPx, safeBaseLen - 64, safeBaseLen + 68);
+  // Subtle physical tautness along the strap axis (supports elevated drop-in & elastic stretch)
+  const effectiveStrapLength = clamp(safeBaseLen + dropOffsetPx, 10, safeBaseLen + 74);
+  const stretchRatio = clamp(dropOffsetPx / 70, 0, 1);
+  const strapStretchScaleY = Number((1 + stretchRatio * 0.11).toFixed(4));
+  const strapStretchScaleX = Number((1 - stretchRatio * 0.045).toFixed(4));
 
   // Positive strapAngleRad swings card right (+x), which corresponds to negative CSS rotateZ
   const strapDeg = (strapAngleRad * 180) / Math.PI;
@@ -269,6 +298,8 @@ export function computeLanyardKinematics(params: {
   return {
     strapRotateZDeg: Number((-strapDeg).toFixed(3)),
     effectiveStrapLength: Number(effectiveStrapLength.toFixed(2)),
+    strapStretchScaleY,
+    strapStretchScaleX,
     hookOffsetDeg: Number((-cardRelDeg * 0.42).toFixed(3)),
     cardLocalRotateZDeg: Number((-cardRelDeg).toFixed(3)),
   };
@@ -360,7 +391,7 @@ export function stepLanyardSimulation(
       const idleDrop = 1.6 * Math.sin(t * 1.32 + 0.4) * idleScale;
       const dropAccel = (idleDrop - dropOffset) * 76 - dropVel * 10.5;
       dropVel += dropAccel * h;
-      dropOffset = clamp(dropOffset + dropVel * h, -64, 64);
+      dropOffset = clamp(dropOffset + dropVel * h, -140, 72);
 
       // Coupled secondary double-pendulum hinge on the card at the metallic connector
       const cardAccel =

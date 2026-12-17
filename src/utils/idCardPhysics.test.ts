@@ -150,3 +150,36 @@ test('stepLanyardSimulation pulls toward drag pointer and swings & settles natur
   assert.ok(Math.abs(state.strapAngle) < peakAngle * 0.25, 'swing must damp smoothly toward settled idle');
 });
 
+test('computeLanyardKinematics applies fabric stretch when pulled downward and none at rest', () => {
+  const rest = computeLanyardKinematics({
+    strapAngleRad: 0,
+    dropOffsetPx: 0,
+    cardRelativeAngleRad: 0,
+    baseStrapLength: 86,
+  });
+  assert.equal(rest.strapStretchScaleY, 1);
+  assert.equal(rest.strapStretchScaleX, 1);
+
+  const stretched = computeLanyardKinematics({
+    strapAngleRad: 0.1,
+    dropOffsetPx: 42,
+    cardRelativeAngleRad: 0,
+    baseStrapLength: 86,
+  });
+  assert.ok(stretched.strapStretchScaleY > 1.03);
+  assert.ok(stretched.strapStretchScaleX < 1);
+});
+
+test('initial drop state starts elevated and settles smoothly, and touch vertical swipe yields to page scroll', async () => {
+  const { classifyCardPointerGesture } = await import('./idCardPhysics');
+  const initialDrop = createInitialLanyardState(false);
+  assert.ok(initialDrop.dropOffset < -80);
+  assert.ok(Math.abs(initialDrop.strapAngle) > 0.15);
+
+  assert.equal(classifyCardPointerGesture(2, 3, 'touch'), 'pending');
+  assert.equal(classifyCardPointerGesture(3, 28, 'touch'), 'scroll');
+  assert.equal(classifyCardPointerGesture(24, 5, 'touch'), 'drag');
+  assert.equal(classifyCardPointerGesture(2, 24, 'mouse'), 'drag');
+});
+
+

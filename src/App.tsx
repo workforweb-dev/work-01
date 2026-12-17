@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { CustomCursor } from './components/CustomCursor';
 import { HeroSection } from './components/HeroSection';
 import { LiveNeonWallpaper } from './components/LiveNeonWallpaper';
-import { AppRoute, Navigation } from './components/Navigation';
+import { Navigation, AppRoute } from './components/Navigation';
 import { ParallaxStorySection } from './components/ParallaxStorySection';
 import { SplitHeading } from './components/SplitHeading';
 import { StatsSection } from './components/StatsSection';

@@ -76,6 +76,7 @@ export function ContactPanel() {
 }
 
 export function ContactFooterSection({ onNavigate }: ContactFooterSectionProps) {
+
   const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, section: SectionId) => {
     e.preventDefault();
     onNavigate(section);
@@ -162,7 +163,10 @@ export function ContactFooterSection({ onNavigate }: ContactFooterSectionProps) 
         <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400">
           <p className="text-center sm:text-left">
             © 2026 Krismatics × Clipzo`Studio. Designed by{' '}
-            <span className="font-semibold tracking-wide text-lime-300 bg-lime-300/10 border border-lime-300/30 rounded px-1.5 py-0.5 shadow-[0_0_12px_rgba(190,242,100,0.22)]">
+            <span
+              data-testid="footer-designer-name"
+              className="clipzo-violet-gradient-text inline-block align-baseline font-sans not-italic font-bold tracking-tight leading-[1.1] text-sm sm:text-[15px]"
+            >
               PIYUSH NANDWAR
             </span>
           </p>

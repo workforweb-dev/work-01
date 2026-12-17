@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { SplitHeading } from './SplitHeading';
+import { OptimizedPicture } from './OptimizedPicture';
 
 interface StoryChapter {
   id: string;
@@ -224,9 +225,14 @@ export function ParallaxStorySection() {
                 style={{ y: layerSlowY }}
                 className="absolute inset-x-3 top-3 h-[76%] overflow-hidden rounded-xl border border-white/15 opacity-85"
               >
-                <img
+                <OptimizedPicture
                   src="/assets/aistudio/IMG_8515__1__bfef1db4.JPG"
+                  webpSrcSet="/assets/aistudio/IMG_8515__1__bfef1db4-960.webp 960w, /assets/aistudio/IMG_8515__1__bfef1db4.webp 1600w"
+                  sizes="(max-width: 1024px) 90vw, 640px"
                   alt="Dual-monitor purple-lit editing workstation at Clipzo Studio"
+                  loading="lazy"
+                  width={960}
+                  height={430}
                   className="h-full w-full object-cover object-center"
                 />
                 <div
@@ -240,9 +246,12 @@ export function ParallaxStorySection() {
                 style={{ y: layerMidY }}
                 className="absolute left-3 sm:left-6 bottom-4 sm:bottom-5 w-[55%] h-[54%] overflow-hidden rounded-xl border border-white/22 shadow-[0_24px_60px_rgba(0,0,0,0.75)]"
               >
-                <img
+                <OptimizedPicture
                   src="/assets/aistudio/need_a_graphic_designer_poster_free_download_e9fafbba.jpg"
                   alt="Creative director and visual design workstation with neon purple studio glow"
+                  loading="lazy"
+                  width={560}
+                  height={400}
                   className="h-full w-full object-cover object-center"
                 />
                 <div
@@ -256,9 +265,12 @@ export function ParallaxStorySection() {
                 style={{ y: layerFastY }}
                 className="absolute right-3 sm:right-6 bottom-3 sm:bottom-4 w-[43%] h-[58%] overflow-hidden rounded-xl border border-white/25 shadow-[0_28px_64px_rgba(0,0,0,0.72)]"
               >
-                <img
+                <OptimizedPicture
                   src="/assets/aistudio/image_65326295.png"
                   alt="Creator seated at studio microphone and editing desk"
+                  loading="lazy"
+                  width={702}
+                  height={687}
                   className="h-full w-full object-cover object-center"
                 />
                 <div

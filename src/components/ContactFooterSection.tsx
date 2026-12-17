@@ -160,28 +160,33 @@ export function ContactFooterSection({ onNavigate }: ContactFooterSectionProps) 
 
         {/* Bottom Bar */}
         <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400">
-          <p className="text-center sm:text-left">{CONTACT_INFO.copyright}</p>
+          <p className="text-center sm:text-left">
+            © 2026 Krismatics × Clipzo`Studio. Designed by{' '}
+            <span className="font-semibold tracking-wide text-lime-300 bg-lime-300/10 border border-lime-300/30 rounded px-1.5 py-0.5 shadow-[0_0_12px_rgba(190,242,100,0.22)]">
+              PIYUSH NANDWAR
+            </span>
+          </p>
 
           <div className="flex items-center gap-4">
             <a
-              href={CONTACT_INFO.instagramPrimaryHref}
+              href="https://www.instagram.com/_.piyuuuuush_/"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Clipzo Studio Instagram"
+              aria-label="Piyush Nandwar Instagram"
               className="link-underline-trigger inline-flex min-h-[44px] items-center gap-1.5 text-zinc-300 hover:text-white transition-colors"
             >
               <Instagram className="w-4 h-4 text-violet-300" />
-              <span className="link-underline-text">{CONTACT_INFO.instagramPrimaryHandle}</span>
+              <span className="link-underline-text">@_.piyuuuuush_</span>
             </a>
             <a
-              href={CONTACT_INFO.whatsappHref}
+              href="https://wa.me/916267305466"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="WhatsApp Clipzo Studio"
+              aria-label="WhatsApp +91 6267305466"
               className="link-underline-trigger inline-flex min-h-[44px] items-center gap-1.5 text-zinc-300 hover:text-white transition-colors"
             >
               <MessageCircle className="w-4 h-4 text-violet-300" />
-              <span className="link-underline-text">WhatsApp</span>
+              <span className="link-underline-text">WhatsApp · +91 6267305466</span>
             </a>
           </div>
         </div>

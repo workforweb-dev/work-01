@@ -133,8 +133,11 @@ export function scheduleScrollTriggerRefresh(): void {
   });
 }
 
-export async function waitForFontsReady(timeoutMs = 350): Promise<void> {
+export async function waitForFontsReady(timeoutMs = 120): Promise<void> {
   if (typeof document === 'undefined' || !document.fonts?.ready) {
+    return;
+  }
+  if (document.fonts.status === 'loaded') {
     return;
   }
   await Promise.race([

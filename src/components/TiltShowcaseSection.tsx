@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check } from 'lucide-react';
-import { computeTiltAngles, TiltResult } from '../utils/motionSystem';
+import { computeTiltAngles } from '../utils/motionSystem';
 import { SplitHeading } from './SplitHeading';
 
 interface PackageTier {
@@ -64,57 +64,91 @@ function TiltCard({
   tiltEnabled: boolean;
   onSelectPackage: () => void;
 }) {
-  const [tilt, setTilt] = useState<TiltResult>({
-    rotateX: 0,
-    rotateY: 0,
-    glareX: 50,
-    glareY: 50,
-  });
-  const [active, setActive] = useState(false);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const glareRef = useRef<HTMLDivElement | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const pendingCoordsRef = useRef<{ localX: number; localY: number; width: number; height: number } | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!tiltEnabled) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const result = computeTiltAngles({
+    pendingCoordsRef.current = {
       localX: e.clientX - rect.left,
       localY: e.clientY - rect.top,
       width: rect.width,
       height: rect.height,
-      maxDeg: 10,
+    };
+
+    if (rafRef.current !== null) return;
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = null;
+      const coords = pendingCoordsRef.current;
+      if (!coords) return;
+
+      const result = computeTiltAngles({
+        localX: coords.localX,
+        localY: coords.localY,
+        width: coords.width,
+        height: coords.height,
+        maxDeg: 10,
+      });
+
+      if (cardRef.current) {
+        cardRef.current.style.transition = 'transform 80ms linear';
+        cardRef.current.style.transform = `rotateX(${result.rotateX}deg) rotateY(${result.rotateY}deg)`;
+      }
+      if (glareRef.current) {
+        glareRef.current.style.opacity = '0.75';
+        glareRef.current.style.background = `radial-gradient(circle at ${result.glareX}% ${result.glareY}%, rgba(255, 255, 255, 0.16), ${pkg.accentGlow} 35%, transparent 70%)`;
+      }
     });
-    setTilt(result);
-    if (!active) setActive(true);
   };
 
   const handleMouseLeave = () => {
-    setActive(false);
-    setTilt({ rotateX: 0, rotateY: 0, glareX: 50, glareY: 50 });
+    pendingCoordsRef.current = null;
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (cardRef.current) {
+      cardRef.current.style.transition = 'transform 350ms cubic-bezier(0.22, 1, 0.36, 1)';
+      cardRef.current.style.transform = tiltEnabled ? 'rotateX(0deg) rotateY(0deg)' : 'none';
+    }
+    if (glareRef.current) {
+      glareRef.current.style.opacity = '0';
+    }
   };
 
   return (
     <div style={{ perspective: '1000px' }}>
       <div
+        ref={cardRef}
         data-testid={`tilt-card-${pkg.id}`}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         className="relative rounded-3xl glass-card p-6 sm:p-7 flex flex-col justify-between min-h-[360px]"
         style={{
           transformStyle: 'preserve-3d',
-          transform: tiltEnabled
-            ? `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`
-            : 'none',
-          transition: active
-            ? 'transform 80ms linear'
-            : 'transform 350ms cubic-bezier(0.22, 1, 0.36, 1)',
+          transform: tiltEnabled ? 'rotateX(0deg) rotateY(0deg)' : 'none',
+          transition: 'transform 350ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
       >
         {/* Cursor-Tracking Radial Glare Highlight */}
         <div
+          ref={glareRef}
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 rounded-3xl transition-opacity duration-200"
           style={{
-            opacity: active ? 0.75 : 0,
-            background: `radial-gradient(circle at ${tilt.glareX}% ${tilt.glareY}%, rgba(255, 255, 255, 0.16), ${pkg.accentGlow} 35%, transparent 70%)`,
+            opacity: 0,
+            background: `radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.16), ${pkg.accentGlow} 35%, transparent 70%)`,
           }}
         />
 

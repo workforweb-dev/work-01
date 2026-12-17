@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CalendarClock, Clapperboard, MapPin, Users } from 'lucide-react';
 import { SplitHeading } from './SplitHeading';
+import { OptimizedPicture } from './OptimizedPicture';
 
 const POST_PRODUCTION_STACK = [
   'After Effects',
@@ -38,9 +39,12 @@ export function AboutVisionSection() {
                 className="relative w-full min-h-[320px] lg:h-full overflow-hidden rounded-2xl border border-white/20 bg-zinc-950/75 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)]"
               >
                 {!portraitFailed ? (
-                  <img
+                  <OptimizedPicture
                     src="/assets/aistudio/image_65326295.png"
                     alt="Clipzo Studio creator seated at the studio microphone and editing workstation"
+                    loading="lazy"
+                    width={702}
+                    height={687}
                     onError={() => setPortraitFailed(true)}
                     className="h-full w-full object-cover object-center"
                   />

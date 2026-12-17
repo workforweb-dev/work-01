@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { DIAGONAL_GALLERY_COLUMNS, GalleryCard } from '../data/gallery';
+import { readBrowserDeviceProfile } from '../utils/devicePerformance';
+import { OptimizedPicture } from './OptimizedPicture';
 import { SplitHeading } from './SplitHeading';
 
 const ASPECT_MAP: Record<GalleryCard['aspect'], string> = {
@@ -22,9 +24,11 @@ function GalleryTile({ card }: { card: GalleryCard }) {
     >
       {card.variant === 'photo' && card.imageSrc && !imgErr ? (
         <>
-          <img
+          <OptimizedPicture
             src={card.imageSrc}
             alt={`${card.title} — ${card.category}`}
+            width={400}
+            height={500}
             loading="lazy"
             decoding="async"
             onError={() => setImgErr(true)}
@@ -62,11 +66,26 @@ function GalleryTile({ card }: { card: GalleryCard }) {
 
 export function InfiniteFlowGallery() {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const [isVisible, setIsVisible] = useState(true);
+  const [isVisible, setIsVisible] = useState(false);
+  const [maxColumns, setMaxColumns] = useState<2 | 3 | 5>(() =>
+    readBrowserDeviceProfile().maxGalleryColumns
+  );
+
+  useEffect(() => {
+    const syncColumns = () => {
+      const next = readBrowserDeviceProfile().maxGalleryColumns;
+      setMaxColumns((prev) => (prev === next ? prev : next));
+    };
+    window.addEventListener('resize', syncColumns, { passive: true });
+    return () => window.removeEventListener('resize', syncColumns);
+  }, []);
 
   useEffect(() => {
     const node = sectionRef.current;
-    if (!node || typeof IntersectionObserver === 'undefined') return;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -74,29 +93,33 @@ export function InfiniteFlowGallery() {
           setIsVisible(entry.isIntersecting);
         }
       },
-      { threshold: 0.05 }
+      { threshold: 0.05, rootMargin: '120px 0px' }
     );
 
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
 
+  const visibleColumns = DIAGONAL_GALLERY_COLUMNS.slice(0, maxColumns);
+
   return (
     <section
       ref={sectionRef}
       aria-label="Agency Visual Collage"
-      className={`relative py-16 sm:py-24 overflow-hidden ${isVisible ? '' : 'gallery-paused'}`}
+      className={`cv-section relative py-16 sm:py-24 overflow-hidden ${
+        isVisible ? '' : 'gallery-paused'
+      }`}
     >
-      {/* Dual Radial Purple / Blue Light Sources */}
+      {/* Dual Radial Purple / Blue Light Sources (soft radial falloff without expensive 130px Gaussian blur pass) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-10 left-[12%] h-[360px] w-[360px] rounded-full blur-[130px]"
-        style={{ background: 'radial-gradient(circle, rgba(167,139,250,0.28), transparent 72%)' }}
+        className="pointer-events-none absolute top-0 left-[6%] h-[520px] w-[520px] rounded-full"
+        style={{ background: 'radial-gradient(circle, rgba(167,139,250,0.22), transparent 68%)' }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-10 right-[10%] h-[380px] w-[380px] rounded-full blur-[130px]"
-        style={{ background: 'radial-gradient(circle, rgba(59,130,246,0.22), transparent 72%)' }}
+        className="pointer-events-none absolute bottom-0 right-[4%] h-[540px] w-[540px] rounded-full"
+        style={{ background: 'radial-gradient(circle, rgba(59,130,246,0.18), transparent 68%)' }}
       />
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 mb-8 text-center relative z-10">
@@ -131,7 +154,7 @@ export function InfiniteFlowGallery() {
             transformStyle: 'preserve-3d',
           }}
         >
-          {DIAGONAL_GALLERY_COLUMNS.map((col) => (
+          {visibleColumns.map((col) => (
             <div key={col.id} className={`${col.visibilityClass} -mt-24 sm:-mt-32 flex-col overflow-hidden`}>
               <div
                 className={`flex flex-col gap-4 sm:gap-5 ${

@@ -1,26 +1,15 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { ArrowLeft } from 'lucide-react';
-import { AboutVisionSection } from './components/AboutVisionSection';
-import { BookingModal } from './components/BookingModal';
-import { ContactFooterSection } from './components/ContactFooterSection';
 import { CustomCursor } from './components/CustomCursor';
-import { DesignTickersSection } from './components/DesignTickersSection';
-import { FinalIDCardSection } from './components/FinalIDCardSection';
 import { HeroSection } from './components/HeroSection';
-import { InfiniteFlowGallery } from './components/InfiniteFlowGallery';
 import { LiveNeonWallpaper } from './components/LiveNeonWallpaper';
 import { AppRoute, Navigation } from './components/Navigation';
 import { ParallaxStorySection } from './components/ParallaxStorySection';
-import { ProjectChoreographySection } from './components/ProjectChoreographySection';
-import { ReelLightboxModal } from './components/ReelLightboxModal';
-import { ReelShowcaseSection } from './components/ReelShowcaseSection';
 import { SplitHeading } from './components/SplitHeading';
 import { StatsSection } from './components/StatsSection';
-import { StudioDashboardSection } from './components/StudioDashboardSection';
-import { TeamFeaturesSection } from './components/TeamFeaturesSection';
-import { TiltShowcaseSection } from './components/TiltShowcaseSection';
 import { ReelItem } from './data/reels';
+import { readBrowserDeviceProfile } from './utils/devicePerformance';
 import { MOTION_EASING } from './utils/motionSystem';
 import {
   resolveActiveSection,
@@ -28,6 +17,49 @@ import {
   SectionVisibilityEntry,
   smoothScrollToElement,
 } from './utils/portfolio';
+
+const ReelShowcaseSection = lazy(() =>
+  import('./components/ReelShowcaseSection').then((m) => ({ default: m.ReelShowcaseSection }))
+);
+const TeamFeaturesSection = lazy(() =>
+  import('./components/TeamFeaturesSection').then((m) => ({ default: m.TeamFeaturesSection }))
+);
+const InfiniteFlowGallery = lazy(() =>
+  import('./components/InfiniteFlowGallery').then((m) => ({ default: m.InfiniteFlowGallery }))
+);
+const AboutVisionSection = lazy(() =>
+  import('./components/AboutVisionSection').then((m) => ({ default: m.AboutVisionSection }))
+);
+const DesignTickersSection = lazy(() =>
+  import('./components/DesignTickersSection').then((m) => ({ default: m.DesignTickersSection }))
+);
+const FinalIDCardSection = lazy(() =>
+  import('./components/FinalIDCardSection').then((m) => ({ default: m.FinalIDCardSection }))
+);
+const ContactFooterSection = lazy(() =>
+  import('./components/ContactFooterSection').then((m) => ({ default: m.ContactFooterSection }))
+);
+
+const StudioDashboardSection = lazy(() =>
+  import('./components/StudioDashboardSection').then((m) => ({
+    default: m.StudioDashboardSection,
+  }))
+);
+const TiltShowcaseSection = lazy(() =>
+  import('./components/TiltShowcaseSection').then((m) => ({ default: m.TiltShowcaseSection }))
+);
+const ProjectChoreographySection = lazy(() =>
+  import('./components/ProjectChoreographySection').then((m) => ({
+    default: m.ProjectChoreographySection,
+  }))
+);
+
+const ReelLightboxModal = lazy(() =>
+  import('./components/ReelLightboxModal').then((m) => ({ default: m.ReelLightboxModal }))
+);
+const BookingModal = lazy(() =>
+  import('./components/BookingModal').then((m) => ({ default: m.BookingModal }))
+);
 
 const TRACKED_SECTIONS: SectionId[] = ['top', 'portfolio', 'vision', 'contact'];
 
@@ -47,6 +79,19 @@ export default function App() {
   });
   const rafIdRef = useRef<number | null>(null);
   const pendingScrollSectionRef = useRef<SectionId | null>(null);
+
+  // Sync adaptive low-end hardware tuning class (html.perf-lite) cleanly
+  useEffect(() => {
+    const syncPerfClass = () => {
+      const profile = readBrowserDeviceProfile();
+      document.documentElement.classList.toggle('perf-lite', profile.useLiteGlassBlur);
+    };
+    syncPerfClass();
+    window.addEventListener('resize', syncPerfClass, { passive: true });
+    return () => {
+      window.removeEventListener('resize', syncPerfClass);
+    };
+  }, []);
 
   // Frame-throttled IntersectionObserver scroll-spy
   useEffect(() => {
@@ -80,12 +125,20 @@ export default function App() {
       }
     );
 
-    for (const id of TRACKED_SECTIONS) {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    }
+    const observeSections = () => {
+      observer.disconnect();
+      for (const id of TRACKED_SECTIONS) {
+        const el = document.getElementById(id);
+        if (el) observer.observe(el);
+      }
+    };
+
+    observeSections();
+    // Re-attach once lazy-loaded sections replace suspense fallbacks
+    const rescanTimer = window.setTimeout(observeSections, 600);
 
     return () => {
+      window.clearTimeout(rescanTimer);
       observer.disconnect();
       if (rafIdRef.current !== null) {
         window.cancelAnimationFrame(rafIdRef.current);
@@ -185,20 +238,54 @@ export default function App() {
 
                 <ParallaxStorySection />
 
-                <ReelShowcaseSection onSelectReel={(reel) => setSelectedReel(reel)} />
+                <Suspense
+                  fallback={
+                    <div
+                      id="portfolio"
+                      data-section="portfolio"
+                      className="min-h-[900px] py-14 sm:py-20"
+                    />
+                  }
+                >
+                  <ReelShowcaseSection onSelectReel={(reel) => setSelectedReel(reel)} />
+                </Suspense>
 
-                <TeamFeaturesSection />
+                <Suspense fallback={<div className="min-h-[680px] py-14 sm:py-20" />}>
+                  <TeamFeaturesSection />
+                </Suspense>
 
-                <InfiniteFlowGallery />
+                <Suspense fallback={<div className="min-h-[680px] py-16 sm:py-24" />}>
+                  <InfiniteFlowGallery />
+                </Suspense>
 
-                <AboutVisionSection />
+                <Suspense
+                  fallback={
+                    <div
+                      id="vision"
+                      data-section="vision"
+                      className="min-h-[620px] py-14 sm:py-20"
+                    />
+                  }
+                >
+                  <AboutVisionSection />
+                </Suspense>
 
-                <DesignTickersSection />
+                <Suspense fallback={<div className="min-h-[320px] py-12 sm:py-16" />}>
+                  <DesignTickersSection />
+                </Suspense>
 
-                <FinalIDCardSection onWorkTogether={() => handleNavigateSection('contact')} />
+                <Suspense fallback={<div className="min-h-[820px] pb-24 sm:pb-16" />}>
+                  <FinalIDCardSection onWorkTogether={() => handleNavigateSection('contact')} />
+                </Suspense>
               </main>
 
-              <ContactFooterSection onNavigate={handleNavigateSection} />
+              <Suspense
+                fallback={
+                  <div id="contact" data-section="contact" className="min-h-[520px] pt-14 sm:pt-20" />
+                }
+              >
+                <ContactFooterSection onNavigate={handleNavigateSection} />
+              </Suspense>
             </motion.div>
           ) : (
             <motion.div
@@ -234,23 +321,35 @@ export default function App() {
                   </button>
                 </div>
 
-                <StudioDashboardSection />
-                <TiltShowcaseSection onBookPackage={() => setBookingOpen(true)} />
-                <ProjectChoreographySection onSelectReel={(reel) => setSelectedReel(reel)} />
+                <Suspense fallback={<div className="min-h-[1200px]" />}>
+                  <StudioDashboardSection />
+                  <TiltShowcaseSection onBookPackage={() => setBookingOpen(true)} />
+                  <ProjectChoreographySection onSelectReel={(reel) => setSelectedReel(reel)} />
+                </Suspense>
               </main>
 
-              <ContactFooterSection onNavigate={handleNavigateSection} />
+              <Suspense fallback={<div className="min-h-[520px]" />}>
+                <ContactFooterSection onNavigate={handleNavigateSection} />
+              </Suspense>
             </motion.div>
           )}
         </AnimatePresence>
 
-        <ReelLightboxModal
-          reel={selectedReel}
-          onClose={() => setSelectedReel(null)}
-          onBookSimilar={() => setBookingOpen(true)}
-        />
+        {selectedReel && (
+          <Suspense fallback={null}>
+            <ReelLightboxModal
+              reel={selectedReel}
+              onClose={() => setSelectedReel(null)}
+              onBookSimilar={() => setBookingOpen(true)}
+            />
+          </Suspense>
+        )}
 
-        <BookingModal open={bookingOpen} onClose={() => setBookingOpen(false)} />
+        {bookingOpen && (
+          <Suspense fallback={null}>
+            <BookingModal open={bookingOpen} onClose={() => setBookingOpen(false)} />
+          </Suspense>
+        )}
       </div>
     </MotionConfig>
   );

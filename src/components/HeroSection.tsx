@@ -11,6 +11,7 @@ import {
   waitForFontsReady,
 } from '../utils/gsapTextMotion';
 import { LiquidMetalButton } from './ui/liquid-metal-button';
+import { OptimizedPicture } from './OptimizedPicture';
 
 interface HeroSectionProps {
   onCheckPortfolio: () => void;
@@ -297,12 +298,16 @@ export function HeroSection({ onCheckPortfolio }: HeroSectionProps) {
           <div className="glass-inset relative w-full overflow-hidden rounded-[26px] p-1.5 sm:p-2">
             <div className="relative w-full overflow-hidden rounded-[20px] bg-zinc-950 aspect-square sm:aspect-[12/5]">
               {!heroImgFailed ? (
-                <img
+                <OptimizedPicture
                   src="/assets/aistudio/IMG_8515__1__bfef1db4.JPG"
+                  webpSrcSet="/assets/aistudio/IMG_8515__1__bfef1db4-960.webp 960w, /assets/aistudio/IMG_8515__1__bfef1db4.webp 1600w"
+                  sizes="(max-width: 639px) 92vw, (max-width: 1200px) 94vw, 1100px"
                   alt="Clipzo Studio dual-monitor production desk with neon purple ambient lighting"
                   loading="eager"
                   decoding="async"
                   fetchPriority="high"
+                  width={1600}
+                  height={717}
                   onError={() => setHeroImgFailed(true)}
                   className="h-full w-full object-cover object-center"
                 />

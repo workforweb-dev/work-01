@@ -4,6 +4,7 @@ import { Briefcase, House, Mail, User } from 'lucide-react';
 import { MOTION_EASING, resolveNavbarVisibility } from '../utils/motionSystem';
 import { NAV_ITEMS, SectionId, getNavIndicatorIndex } from '../utils/portfolio';
 import { ClipzoCircleMark, PandaAvatarMark } from './BrandMarks';
+import { OptimizedPicture } from './OptimizedPicture';
 import { LiquidMetalButton } from './ui/liquid-metal-button';
 
 export type AppRoute = 'home' | 'studio';
@@ -79,24 +80,36 @@ export function Navigation({
   const [navVisible, setNavVisible] = useState(true);
   const prevScrollYRef = useRef(0);
 
-  // Auto-hide navbar on scroll down, reappear smoothly on scroll up
+  const navVisibleRef = useRef(true);
+
+  // Auto-hide navbar on scroll down, reappear smoothly on scroll up (rAF-throttled)
   useEffect(() => {
     prevScrollYRef.current = window.scrollY;
+    let rafId: number | null = null;
+
     const handleScroll = () => {
-      const currentY = window.scrollY;
-      setNavVisible((currentlyVisible) => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        const currentY = window.scrollY;
         const next = resolveNavbarVisibility({
           currentY,
           previousY: prevScrollYRef.current,
-          currentlyVisible,
+          currentlyVisible: navVisibleRef.current,
         });
         prevScrollYRef.current = currentY;
-        return next;
+        if (next !== navVisibleRef.current) {
+          navVisibleRef.current = next;
+          setNavVisible(next);
+        }
       });
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const dockActiveIndex = getNavIndicatorIndex(activeSection);
@@ -186,9 +199,12 @@ export function Navigation({
               className="flex items-center gap-2.5 whitespace-nowrap shrink-0 rounded-full px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             >
               <span className="inline-flex h-8 w-11 shrink-0 items-center justify-center">
-                <img
+                <OptimizedPicture
                   src="/assets/aistudio/clipzo-logo-transparent.png"
                   alt="Clipzo Studio logo"
+                  loading="eager"
+                  width={44}
+                  height={32}
                   className="h-full w-full object-contain"
                 />
               </span>

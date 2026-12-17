@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Calendar, Eye, Film, MapPin, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
 import { ReelItem } from '../data/reels';
 import { studioAudio } from '../utils/ambientAudio';
+import { OptimizedPicture, toWebpPath } from './OptimizedPicture';
 
 interface ReelLightboxModalProps {
   reel: ReelItem | null;
@@ -91,7 +92,7 @@ export function ReelLightboxModal({ reel, onClose, onBookSimilar }: ReelLightbox
               <video
                 ref={videoRef}
                 src={reel.videoSrc}
-                poster={reel.imageSrc}
+                poster={toWebpPath(reel.imageSrc) ?? reel.imageSrc}
                 playsInline
                 loop
                 muted={!audioOn}
@@ -102,9 +103,12 @@ export function ReelLightboxModal({ reel, onClose, onBookSimilar }: ReelLightbox
                 className={`h-full w-full object-cover ${reel.cropPosition}`}
               />
             ) : (
-              <img
+              <OptimizedPicture
                 src={reel.imageSrc}
                 alt={reel.title}
+                width={360}
+                height={640}
+                loading="eager"
                 referrerPolicy="no-referrer"
                 className={`h-full w-full object-cover ${reel.cropPosition} transition-transform duration-[4000ms] ${
                   playing ? 'scale-105' : 'scale-100'

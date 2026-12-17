@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
+import { OptimizedPicture } from './OptimizedPicture';
+import { readBrowserDeviceProfile } from '../utils/devicePerformance';
 import {
   BARCODE_BAR_WIDTHS,
   computeDepthParallax,
@@ -299,8 +301,11 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
       false
     )
   );
+  const [isLiteTier, setIsLiteTier] = useState(() => readBrowserDeviceProfile().tier === 'lite');
+  const [physicsWakeTick, setPhysicsWakeTick] = useState(0);
 
   const reducedMotion = deviceProfile.mode === 'reduced';
+  const disableInfiniteLoops = reducedMotion || isLiteTier;
   const isCompact = viewportWidth < 640;
   const lanyardConfig = resolveLanyardDeviceConfig(viewportWidth, reducedMotion);
 
@@ -354,6 +359,7 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
       const coarse = window.matchMedia('(pointer: coarse)').matches;
       setViewportWidth(window.innerWidth);
       setDeviceProfile(resolveIdCardDeviceProfile(window.innerWidth, coarse, reduced));
+      setIsLiteTier(readBrowserDeviceProfile().tier === 'lite');
     };
 
     updateProfile();
@@ -423,7 +429,11 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
     return () => observer.disconnect();
   }, [deviceProfile.mode]);
 
-  // Apply kinematic transforms to DOM nodes directly (zero React state churn)
+  const lastCardShadowModeRef = useRef<'idle' | 'hover' | 'drag'>('idle');
+  const lastGlareOpacityRef = useRef<string>('');
+  const lastHoloOpacityRef = useRef<string>('');
+
+  // Apply kinematic transforms to DOM nodes directly (100% GPU composited transform/opacity during rAF)
   const applyVisualTransforms = (s: LanyardPhysicsState) => {
     const cfg = configRef.current;
     const kin = computeLanyardKinematics({
@@ -454,14 +464,19 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
           : 1;
       cardPivotRef.current.style.transform = `rotateZ(${kin.cardLocalRotateZDeg}deg) rotateX(${s.pitchX.toFixed(2)}deg) rotateY(${s.yawY.toFixed(2)}deg) scale(${hoverScale})`;
     }
-    if (cardBodyRef.current) {
-      const shadowX = (-s.yawY * 1.45 - Math.sin(s.strapAngle) * 18).toFixed(1);
-      const liftBoost = interactionRef.current.isDragging ? 18 : interactionRef.current.isHovered ? 10 : 0;
-      const shadowY = (28 + liftBoost - s.pitchX * 0.85).toFixed(1);
-      const blur = interactionRef.current.isDragging ? 68 : interactionRef.current.isHovered ? 58 : 46;
-      cardBodyRef.current.style.boxShadow = `${shadowX}px ${shadowY}px ${blur}px -12px rgba(10, 4, 24, ${
-        interactionRef.current.isDragging ? 0.78 : 0.64
-      }), 0 0 0 1px rgba(255,255,255,0.58), inset 0 1px 0 rgba(255,255,255,0.92)`;
+    const nextShadowMode: 'idle' | 'hover' | 'drag' = interactionRef.current.isDragging
+      ? 'drag'
+      : interactionRef.current.isHovered
+        ? 'hover'
+        : 'idle';
+    if (cardBodyRef.current && nextShadowMode !== lastCardShadowModeRef.current) {
+      lastCardShadowModeRef.current = nextShadowMode;
+      cardBodyRef.current.style.boxShadow =
+        nextShadowMode === 'drag'
+          ? '0px 46px 68px -12px rgba(10, 4, 24, 0.78), 0 0 0 1px rgba(255,255,255,0.58), inset 0 1px 0 rgba(255,255,255,0.92)'
+          : nextShadowMode === 'hover'
+            ? '0px 38px 58px -12px rgba(10, 4, 24, 0.68), 0 0 0 1px rgba(255,255,255,0.58), inset 0 1px 0 rgba(255,255,255,0.92)'
+            : '0px 28px 46px -14px rgba(10, 4, 24, 0.64), 0 0 0 1px rgba(255,255,255,0.55), inset 0 1px 0 rgba(255,255,255,0.92)';
     }
     if (glareOverlayRef.current) {
       const ptrX = interactionRef.current.isHovered || interactionRef.current.isDragging
@@ -470,13 +485,22 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
       const ptrY = interactionRef.current.isHovered || interactionRef.current.isDragging
         ? interactionRef.current.pointerRatioY * 100
         : 36 - s.pitchX * 1.6;
-      glareOverlayRef.current.style.opacity = interactionRef.current.isDragging || interactionRef.current.isHovered ? '0.68' : '0.28';
-      glareOverlayRef.current.style.background = `radial-gradient(circle 250px at ${ptrX.toFixed(1)}% ${ptrY.toFixed(1)}%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.18) 42%, rgba(255,255,255,0) 76%)`;
+      const nextOpacity =
+        interactionRef.current.isDragging || interactionRef.current.isHovered ? '0.68' : '0.28';
+      if (nextOpacity !== lastGlareOpacityRef.current) {
+        lastGlareOpacityRef.current = nextOpacity;
+        glareOverlayRef.current.style.opacity = nextOpacity;
+      }
+      glareOverlayRef.current.style.transform = `translate3d(${((ptrX - 50) * 0.55).toFixed(1)}%, ${((ptrY - 50) * 0.55).toFixed(1)}%, 0)`;
     }
     if (holoOverlayRef.current) {
-      const holoAngle = (128 + s.yawY * 2.2 - s.pitchX * 1.4).toFixed(1);
-      holoOverlayRef.current.style.opacity = interactionRef.current.isDragging || interactionRef.current.isHovered ? '0.24' : '0.09';
-      holoOverlayRef.current.style.background = `linear-gradient(${holoAngle}deg, rgba(168,85,247,0) 15%, rgba(217,255,0,0.34) 36%, rgba(192,132,252,0.42) 52%, rgba(56,189,248,0.3) 68%, rgba(255,255,255,0) 85%)`;
+      const nextOpacity =
+        interactionRef.current.isDragging || interactionRef.current.isHovered ? '0.24' : '0.09';
+      if (nextOpacity !== lastHoloOpacityRef.current) {
+        lastHoloOpacityRef.current = nextOpacity;
+        holoOverlayRef.current.style.opacity = nextOpacity;
+      }
+      holoOverlayRef.current.style.transform = `translate3d(${(s.yawY * 0.9).toFixed(1)}%, ${(-s.pitchX * 0.6).toFixed(1)}%, 0)`;
     }
 
     // Subtle multi-plane depth parallax on background words & starbursts
@@ -504,7 +528,7 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
     applyVisualTransforms(simStateRef.current);
   }, [hasEntered, reducedMotion]);
 
-  // Physics requestAnimationFrame loop (pauses off-screen, when tab hidden, or when reducedMotion is active)
+  // Physics requestAnimationFrame loop (pauses off-screen, hidden tab, or settled lite-tier devices)
   useEffect(() => {
     if (reducedMotion || !hasEntered || !isInViewport) {
       if (reducedMotion) {
@@ -516,8 +540,11 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
 
     let rafId = 0;
     let lastTs = performance.now();
+    const loopStartTs = lastTs;
+    let cancelled = false;
 
     const tick = (now: number) => {
+      if (cancelled) return;
       if (document.hidden) {
         lastTs = now;
         rafId = window.requestAnimationFrame(tick);
@@ -540,21 +567,36 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
           hoverNormX: inter.hoverNormX,
           hoverNormY: inter.hoverNormY,
           baseStrapLength: cfg.baseStrapLen,
-          swingScale: cfg.swingScale,
+          swingScale: isLiteTier && !inter.isDragging && !inter.isHovered ? 0 : cfg.swingScale,
         },
         dt
       );
       simStateRef.current = next;
       applyVisualTransforms(next);
 
+      if (
+        isLiteTier &&
+        !inter.isDragging &&
+        !inter.isHovered &&
+        now - loopStartTs > 1400 &&
+        Math.abs(next.strapAngle) < 0.004 &&
+        Math.abs(next.strapAngularVel) < 0.008 &&
+        Math.abs(next.cardRelativeAngle) < 0.005 &&
+        Math.abs(next.pitchX) < 0.2 &&
+        Math.abs(next.yawY) < 0.2
+      ) {
+        return;
+      }
+
       rafId = window.requestAnimationFrame(tick);
     };
 
     rafId = window.requestAnimationFrame(tick);
     return () => {
+      cancelled = true;
       window.cancelAnimationFrame(rafId);
     };
-  }, [reducedMotion, hasEntered, isInViewport]);
+  }, [reducedMotion, hasEntered, isInViewport, isLiteTier, physicsWakeTick]);
 
   // Stage pointer hover responsiveness (mouse devices)
   const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -575,6 +617,7 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
   const handleStagePointerEnter = () => {
     if (!lanyardConfig.allowHoverTilt) return;
     interactionRef.current.isHovered = true;
+    if (isLiteTier) setPhysicsWakeTick((n) => n + 1);
   };
 
   const handleStagePointerLeave = () => {
@@ -624,6 +667,7 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
     interactionRef.current.dragX = currentDx;
     interactionRef.current.dragY = currentDy;
     setIsDragging(true);
+    if (isLiteTier) setPhysicsWakeTick((n) => n + 1);
 
     const onWindowPointerMove = (ev: PointerEvent) => {
       if (!interactionRef.current.isDragging || ev.pointerId !== activePointerId) return;
@@ -715,10 +759,10 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
         transition={{ duration: reducedMotion ? 0.2 : 0.85, ease: [0.23, 1, 0.32, 1] }}
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        {/* Bright Controlled Center Violet Spotlight */}
+        {/* Bright Controlled Center Violet Spotlight (smooth radial falloff without heavy blur pass) */}
         <motion.div
           animate={
-            reducedMotion
+            disableInfiniteLoops
               ? undefined
               : {
                   scale: [1, 1.06, 1],
@@ -726,10 +770,10 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                 }
           }
           transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute top-[42%] left-1/2 -translate-x-1/2 -translate-y-1/2 h-[540px] w-[540px] sm:h-[740px] sm:w-[740px] rounded-full blur-[95px]"
+          className="absolute top-[42%] left-1/2 -translate-x-1/2 -translate-y-1/2 h-[640px] w-[640px] sm:h-[860px] sm:w-[860px] rounded-full will-change-transform"
           style={{
             background:
-              'radial-gradient(circle, rgba(168, 85, 247, 0.58) 0%, rgba(126, 34, 206, 0.34) 44%, rgba(59, 7, 100, 0) 74%)',
+              'radial-gradient(circle, rgba(168, 85, 247, 0.56) 0%, rgba(126, 34, 206, 0.32) 38%, rgba(59, 7, 100, 0) 70%)',
           }}
         />
 
@@ -835,14 +879,16 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                 ? {
                     opacity: 1,
                     scale: 1,
-                    rotate: reducedMotion ? 0 : [-4, 4, -4],
+                    rotate: disableInfiniteLoops ? 0 : [-4, 4, -4],
                   }
                 : undefined
             }
             transition={{
               opacity: { duration: 0.5, delay: 0.18 },
               scale: { duration: 0.6, delay: 0.18, ease: [0.23, 1, 0.32, 1] },
-              rotate: { duration: 9, repeat: Infinity, ease: 'easeInOut' },
+              rotate: disableInfiniteLoops
+                ? { duration: 0.5 }
+                : { duration: 9, repeat: Infinity, ease: 'easeInOut' },
             }}
             className="pointer-events-none absolute top-[210px] sm:top-[245px] left-[-18px] sm:left-[-48px] z-0 text-[#D9FF00] will-change-transform"
           >
@@ -858,14 +904,16 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                 ? {
                     opacity: 1,
                     scale: 1,
-                    rotate: reducedMotion ? 0 : [6, -6, 6],
+                    rotate: disableInfiniteLoops ? 0 : [6, -6, 6],
                   }
                 : undefined
             }
             transition={{
               opacity: { duration: 0.5, delay: 0.3 },
               scale: { duration: 0.55, delay: 0.3, ease: [0.23, 1, 0.32, 1] },
-              rotate: { duration: 7.5, repeat: Infinity, ease: 'easeInOut' },
+              rotate: disableInfiniteLoops
+                ? { duration: 0.5 }
+                : { duration: 7.5, repeat: Infinity, ease: 'easeInOut' },
             }}
             className="pointer-events-none absolute bottom-8 right-[-10px] sm:bottom-12 sm:right-[18px] z-20 text-[#D9FF00] will-change-transform"
           >
@@ -976,14 +1024,14 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                     className="mx-auto -mt-5 sm:-mt-6 mb-4 sm:mb-5 h-3.5 w-16 sm:h-4 sm:w-20 rounded-full bg-[#3A088B] shadow-[inset_0_2px_5px_rgba(0,0,0,0.75),0_1px_0_rgba(255,255,255,0.82)]"
                   />
 
-                  {/* Holographic & Cursor-Following Specular Sheen Overlays */}
+                  {/* Holographic & Cursor-Following Specular Sheen Overlays (GPU translate3d) */}
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 rounded-[24px] sm:rounded-[28px] overflow-hidden"
                   >
                     <div
                       ref={holoOverlayRef}
-                      className="absolute inset-0 transition-opacity duration-300"
+                      className="absolute -inset-[28%] transition-opacity duration-300 will-change-transform"
                       style={{
                         opacity: 0.09,
                         background:
@@ -993,11 +1041,11 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                     />
                     <div
                       ref={glareOverlayRef}
-                      className="absolute inset-0 transition-opacity duration-200"
+                      className="absolute -inset-[45%] transition-opacity duration-200 will-change-transform"
                       style={{
                         opacity: 0.28,
                         background:
-                          'radial-gradient(circle 250px at 50% 36%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.18) 42%, rgba(255,255,255,0) 76%)',
+                          'radial-gradient(circle 250px at 50% 50%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.18) 42%, rgba(255,255,255,0) 76%)',
                         mixBlendMode: 'soft-light',
                       }}
                     />
@@ -1072,9 +1120,12 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                     style={{ transform: 'translateZ(26px)' }}
                   >
                     {!portraitFailed ? (
-                      <img
+                      <OptimizedPicture
                         src="/assets/aistudio/piyush-id-portrait.png"
                         alt="Piyush Nandwar — Website Designer and Developer"
+                        width={328}
+                        height={328}
+                        loading="lazy"
                         referrerPolicy="no-referrer"
                         draggable={false}
                         onDragStart={(e) => e.preventDefault()}

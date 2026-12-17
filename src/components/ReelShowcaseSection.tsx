@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { REEL_CATEGORIES, ReelCategory, ReelItem } from '../data/reels';
 import { computeCarouselScrollTarget, toggleReelAudioId } from '../utils/portfolio';
 import { studioAudio } from '../utils/ambientAudio';
+import { OptimizedPicture, toWebpPath } from './OptimizedPicture';
 import { SplitHeading } from './SplitHeading';
 
 interface ReelShowcaseSectionProps {
@@ -12,6 +13,9 @@ interface ReelShowcaseSectionProps {
 interface CategoryCarouselProps {
   category: ReelCategory;
   unmutedReelId: string | null;
+  activeVideoId: string | null;
+  isTabHidden: boolean;
+  onVideoVisibleChange: (reelId: string, visible: boolean) => void;
   onToggleAudio: (reel: ReelItem) => void;
 }
 
@@ -19,66 +23,156 @@ function ReelCard({
   reel,
   isPlaying,
   isUnmuted,
+  categoryInView,
+  isActiveVideo,
+  isTabHidden,
+  onVideoVisibleChange,
   onTogglePlay,
   onToggleAudio,
 }: {
   reel: ReelItem;
   isPlaying: boolean;
   isUnmuted: boolean;
+  categoryInView: boolean;
+  isActiveVideo: boolean;
+  isTabHidden: boolean;
+  onVideoVisibleChange: (reelId: string, visible: boolean) => void;
   onTogglePlay: (id: string) => void;
   onToggleAudio: (reel: ReelItem) => void;
 }) {
   const [imgError, setImgError] = useState(false);
   const [videoError, setVideoError] = useState(false);
+  const [embedError, setEmbedError] = useState(false);
+  const [mediaStarted, setMediaStarted] = useState(false);
+  const [cardInView, setCardInView] = useState(false);
+  const cardRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
     setVideoError(false);
+    setMediaStarted(false);
   }, [reel.videoSrc]);
 
   useEffect(() => {
+    setEmbedError(false);
+    setMediaStarted(false);
+  }, [reel.embedSrc]);
+
+  useEffect(() => {
+    if (!reel.videoSrc && !reel.embedSrc) return;
+    const node = cardRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setCardInView(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          setCardInView(entry.isIntersecting);
+          if (reel.videoSrc) {
+            onVideoVisibleChange(reel.id, entry.isIntersecting);
+          }
+        }
+      },
+      { threshold: 0.25 }
+    );
+
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      if (reel.videoSrc) {
+        onVideoVisibleChange(reel.id, false);
+      }
+    };
+  }, [reel.id, reel.videoSrc, reel.embedSrc, onVideoVisibleChange]);
+
+  const requiresClickForPlay = Boolean((reel.embedSrc || reel.videoSrc) && reel.blurThumbnail);
+  const shouldMountVideo = Boolean(
+    reel.videoSrc &&
+      !videoError &&
+      (categoryInView || cardInView) &&
+      (!requiresClickForPlay || mediaStarted)
+  );
+  const shouldMountEmbed = Boolean(
+    !shouldMountVideo &&
+      reel.embedSrc &&
+      !embedError &&
+      (categoryInView || cardInView) &&
+      (!requiresClickForPlay || mediaStarted)
+  );
+  const shouldPlayVideo = Boolean(
+    shouldMountVideo &&
+      (requiresClickForPlay || (isPlaying && isActiveVideo)) &&
+      !isTabHidden &&
+      cardInView &&
+      categoryInView
+  );
+  const isWaitingForMediaStart = requiresClickForPlay && !mediaStarted;
+
+  useEffect(() => {
     const videoEl = videoRef.current;
-    if (!videoEl || !reel.videoSrc || videoError) return;
+    if (!videoEl || !shouldMountVideo) return;
     videoEl.muted = !isUnmuted;
-    if (isPlaying) {
+    if (shouldPlayVideo) {
       videoEl.play().catch(() => {
         // Autoplay may be blocked by browser policy until interaction
       });
     } else {
       videoEl.pause();
     }
-  }, [isPlaying, isUnmuted, reel.videoSrc, videoError]);
+  }, [shouldPlayVideo, shouldMountVideo, isUnmuted]);
+
+  const posterSrc = toWebpPath(reel.imageSrc) ?? reel.imageSrc;
 
   return (
     <article
+      ref={cardRef}
       data-testid={`reel-card-${reel.id}`}
       className="group relative shrink-0 snap-start w-[184px] sm:w-[216px] rounded-2xl overflow-hidden border border-white/20 bg-zinc-950/70 transition-transform duration-200 hover:-translate-y-1 hover:border-white/35"
       style={{ aspectRatio: '9 / 16' }}
     >
-      {/* Embedded Video (when provided & reachable) or Visual Still + Simulated Cinema Motion */}
-      {reel.videoSrc && !videoError ? (
+      {/* Embedded Video / Iframe Embed (mounted only when scrolled into view) or WebP Still */}
+      {shouldMountVideo ? (
         <video
           ref={videoRef}
           src={reel.videoSrc}
-          poster={reel.imageSrc}
+          poster={posterSrc}
           playsInline
           loop
           muted={!isUnmuted}
-          autoPlay={isPlaying}
-          preload="metadata"
+          autoPlay={shouldPlayVideo}
+          preload="none"
           onError={() => setVideoError(true)}
           aria-label={`${reel.title} — ${reel.client}`}
           className={`h-full w-full object-cover ${reel.cropPosition}`}
         />
+      ) : shouldMountEmbed ? (
+        <iframe
+          src={reel.embedSrc}
+          title={`${reel.title} — ${reel.client}`}
+          loading="lazy"
+          allow="autoplay; fullscreen; picture-in-picture"
+          referrerPolicy="no-referrer"
+          onError={() => setEmbedError(true)}
+          className="relative z-10 h-full w-full border-0 bg-black"
+        />
       ) : !imgError ? (
-        <img
+        <OptimizedPicture
           src={reel.imageSrc}
           alt={`${reel.title} — ${reel.client}`}
+          width={216}
+          height={384}
           referrerPolicy="no-referrer"
           loading="lazy"
+          decoding="async"
           onError={() => setImgError(true)}
           className={`h-full w-full object-cover ${reel.cropPosition} transition-transform duration-[4000ms] ease-out ${
-            isPlaying ? 'scale-105' : 'scale-100'
+            reel.blurThumbnail
+              ? 'blur-md scale-110'
+              : isPlaying
+                ? 'scale-105'
+                : 'scale-100'
           }`}
         />
       ) : (
@@ -88,48 +182,67 @@ function ReelCard({
         </div>
       )}
 
-      {/* Measured Contrast Scrim */}
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 bg-gradient-to-b ${reel.accentOverlay}`}
-      />
+      {!shouldMountEmbed && (
+        <>
+          {/* Measured Contrast Scrim */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 bg-gradient-to-b ${reel.accentOverlay}`}
+          />
 
-      {/* Top Controls Row */}
-      <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-end gap-2 z-20">
+          {/* Top Controls Row */}
+          <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-end gap-2 z-20">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleAudio(reel);
+              }}
+              aria-label={isUnmuted ? `Mute audio for ${reel.title}` : `Unmute audio for ${reel.title}`}
+              aria-pressed={isUnmuted}
+              className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+                isUnmuted
+                  ? 'glass-btn border-white/45 text-white'
+                  : 'glass-btn-subtle text-zinc-100 hover:bg-white/[0.2] hover:text-white'
+              }`}
+            >
+              {isUnmuted ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            </button>
+          </div>
 
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggleAudio(reel);
-          }}
-          aria-label={isUnmuted ? `Mute audio for ${reel.title}` : `Unmute audio for ${reel.title}`}
-          aria-pressed={isUnmuted}
-          className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
-            isUnmuted
-              ? 'glass-btn border-white/45 text-white'
-              : 'glass-btn-subtle text-zinc-100 hover:bg-white/[0.2] hover:text-white'
-          }`}
-        >
-          {isUnmuted ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-        </button>
-      </div>
-
-      {/* Center Play / Pause Button */}
-      <button
-        type="button"
-        onClick={() => onTogglePlay(reel.id)}
-        aria-label={isPlaying ? `Pause preview of ${reel.title}` : `Play preview of ${reel.title}`}
-        className="absolute inset-0 z-10 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/60 cursor-pointer"
-      >
-        <span
-          className={`glass-btn-subtle flex h-11 w-11 items-center justify-center rounded-full text-white transition-opacity duration-200 ${
-            isPlaying ? 'opacity-0 group-hover:opacity-100' : 'opacity-100'
-          }`}
-        >
-          {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
-        </span>
-      </button>
+          {/* Center Play / Pause Button */}
+          <button
+            type="button"
+            onClick={() => {
+              if (isWaitingForMediaStart) {
+                setMediaStarted(true);
+                return;
+              }
+              onTogglePlay(reel.id);
+            }}
+            aria-label={
+              isWaitingForMediaStart || !isPlaying
+                ? `Play preview of ${reel.title}`
+                : `Pause preview of ${reel.title}`
+            }
+            className="absolute inset-0 z-10 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/60 cursor-pointer"
+          >
+            <span
+              className={`glass-btn-subtle flex h-11 w-11 items-center justify-center rounded-full text-white transition-opacity duration-200 ${
+                isWaitingForMediaStart || !isPlaying
+                  ? 'opacity-100'
+                  : 'opacity-0 group-hover:opacity-100'
+              }`}
+            >
+              {isWaitingForMediaStart || !isPlaying ? (
+                <Play className="w-4 h-4 ml-0.5" />
+              ) : (
+                <Pause className="w-4 h-4" />
+              )}
+            </span>
+          </button>
+        </>
+      )}
     </article>
   );
 }
@@ -137,6 +250,9 @@ function ReelCard({
 function CategoryCarousel({
   category,
   unmutedReelId,
+  activeVideoId,
+  isTabHidden,
+  onVideoVisibleChange,
   onToggleAudio,
 }: CategoryCarouselProps) {
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -161,7 +277,7 @@ function CategoryCarousel({
           setInView(entry.isIntersecting);
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.1 }
     );
 
     observer.observe(node);
@@ -210,7 +326,7 @@ function CategoryCarousel({
   };
 
   return (
-    <div ref={panelRef} className="glass-panel p-5 sm:p-7">
+    <div ref={panelRef} className="cv-panel glass-panel p-5 sm:p-7">
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
         <div>
@@ -263,6 +379,10 @@ function CategoryCarousel({
               reel={reel}
               isPlaying={isPlaying}
               isUnmuted={isUnmuted}
+              categoryInView={inView}
+              isActiveVideo={activeVideoId === reel.id}
+              isTabHidden={isTabHidden}
+              onVideoVisibleChange={onVideoVisibleChange}
               onTogglePlay={handleTogglePlay}
               onToggleAudio={onToggleAudio}
             />
@@ -276,11 +396,32 @@ function CategoryCarousel({
 export function ReelShowcaseSection(_props: ReelShowcaseSectionProps) {
   const [unmutedReelId, setUnmutedReelId] = useState<string | null>(null);
   const [activeJumpId, setActiveJumpId] = useState<string>(REEL_CATEGORIES[0].id);
+  const [isTabHidden, setIsTabHidden] = useState<boolean>(() =>
+    typeof document !== 'undefined' ? document.hidden : false
+  );
+  const visibleVideoIdsRef = useRef<Set<string>>(new Set());
+  const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
 
   useEffect(() => {
+    const handleVisibility = () => {
+      setIsTabHidden(document.hidden);
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
     return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
       studioAudio.stop();
     };
+  }, []);
+
+  const handleVideoVisibleChange = useCallback((reelId: string, visible: boolean) => {
+    const set = visibleVideoIdsRef.current;
+    if (visible) {
+      set.add(reelId);
+    } else {
+      set.delete(reelId);
+    }
+    const nextActive = set.values().next().value ?? null;
+    setActiveVideoId((prev) => (prev === nextActive ? prev : nextActive));
   }, []);
 
   const handleToggleAudio = (reel: ReelItem) => {
@@ -357,6 +498,9 @@ export function ReelShowcaseSection(_props: ReelShowcaseSectionProps) {
               <CategoryCarousel
                 category={category}
                 unmutedReelId={unmutedReelId}
+                activeVideoId={activeVideoId}
+                isTabHidden={isTabHidden}
+                onVideoVisibleChange={handleVideoVisibleChange}
                 onToggleAudio={handleToggleAudio}
               />
             </div>

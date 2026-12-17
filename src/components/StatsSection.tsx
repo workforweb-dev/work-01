@@ -43,8 +43,8 @@ const STATS: StatCardItem[] = [
 
 export function StatsSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const countSpanRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const [inView, setInView] = useState(false);
-  const [counts, setCounts] = useState<number[]>(STATS.map(() => 0));
 
   useEffect(() => {
     const node = sectionRef.current;
@@ -53,7 +53,10 @@ export function StatsSection() {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion || typeof IntersectionObserver === 'undefined') {
       setInView(true);
-      setCounts(STATS.map((s) => s.target));
+      STATS.forEach((stat, idx) => {
+        const span = countSpanRefs.current[idx];
+        if (span) span.textContent = String(stat.target);
+      });
       return;
     }
 
@@ -79,17 +82,31 @@ export function StatsSection() {
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
-      setCounts(STATS.map((s) => s.target));
+      STATS.forEach((stat, idx) => {
+        const span = countSpanRefs.current[idx];
+        if (span) span.textContent = String(stat.target);
+      });
       return;
     }
 
     const startTime = performance.now();
+    const lastValues = STATS.map(() => -1);
     let rafId: number | null = null;
 
     const step = (now: number) => {
       const elapsed = now - startTime;
       const progress = Math.min(1, elapsed / MOTION_DURATIONS.counterMs);
-      setCounts(STATS.map((s) => interpolateCounterValue(s.target, progress)));
+
+      for (let i = 0; i < STATS.length; i++) {
+        const nextValue = interpolateCounterValue(STATS[i].target, progress);
+        if (nextValue !== lastValues[i]) {
+          lastValues[i] = nextValue;
+          const span = countSpanRefs.current[i];
+          if (span) {
+            span.textContent = String(nextValue);
+          }
+        }
+      }
 
       if (progress < 1) {
         rafId = window.requestAnimationFrame(step);
@@ -129,7 +146,13 @@ export function StatsSection() {
               className="glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between transition-colors duration-200 hover:border-white/30"
             >
               <div className="text-3xl sm:text-4xl font-bold tracking-tight text-white tabular-nums">
-                {counts[idx]}
+                <span
+                  ref={(el) => {
+                    countSpanRefs.current[idx] = el;
+                  }}
+                >
+                  0
+                </span>
                 {stat.suffix}
               </div>
               <div className="mt-3">

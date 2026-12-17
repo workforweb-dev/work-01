@@ -3,6 +3,7 @@ import { Sparkles } from "lucide-react";
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "../../lib/utils";
+import { readBrowserDeviceProfile } from "../../utils/devicePerformance";
 
 export interface LiquidMetalButtonProps {
   label?: string;
@@ -33,6 +34,7 @@ export function LiquidMetalButton({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const rippleId = useRef(0);
   const isHoveredRef = useRef(false);
+  const isVisibleRef = useRef(true);
   const timersRef = useRef<number[]>([]);
   const staticShaderRef = useRef(false);
 
@@ -62,103 +64,125 @@ export function LiquidMetalButton({
   }, [viewMode, width, height]);
 
   useEffect(() => {
-    const styleId = "shader-canvas-style-exploded";
-    if (!document.getElementById(styleId)) {
-      const style = document.createElement("style");
-      style.id = styleId;
-      style.textContent = `
-        .shader-container-exploded canvas {
-          width: 100% !important;
-          height: 100% !important;
-          display: block !important;
-          position: absolute !important;
-          top: 0 !important;
-          left: 0 !important;
-          border-radius: 100px !important;
-        }
-        @keyframes ripple-animation {
-          0% {
-            transform: translate(-50%, -50%) scale(0);
-            opacity: 0.6;
-          }
-          100% {
-            transform: translate(-50%, -50%) scale(4);
-            opacity: 0;
-          }
-        }
-      `;
-      document.head.appendChild(style);
-    }
+    const profile = readBrowserDeviceProfile();
+    const allowContinuous = profile.allowContinuousShader;
+    staticShaderRef.current = !allowContinuous;
 
-    const reducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let cancelled = false;
+    let idleHandle: number | null = null;
+    let timeoutHandle: number | null = null;
+    let freezeTimer: number | null = null;
 
-    staticShaderRef.current = reducedMotion;
+    const syncShaderPlayback = () => {
+      const mount = shaderMount.current;
+      if (!mount || staticShaderRef.current) return;
+      if (document.hidden || !isVisibleRef.current) {
+        mount.setSpeed(0);
+      } else {
+        mount.setSpeed(isHoveredRef.current ? 1 : 0.6);
+      }
+    };
 
     const loadShader = () => {
+      if (cancelled || !shaderRef.current) return;
       try {
-        if (shaderRef.current) {
-          if (shaderMount.current) {
-            shaderMount.current.dispose();
-            shaderMount.current = null;
-          }
+        if (shaderMount.current) {
+          shaderMount.current.dispose();
+          shaderMount.current = null;
+        }
 
-          const mount = new ShaderMount(
-            shaderRef.current,
-            liquidMetalFragmentShader,
-            {
-              u_colorBack: [0, 0, 0, 0],
-              u_colorTint: [0.92, 0.88, 1, 0.14],
-              u_repetition: 4,
-              u_softness: 0.5,
-              u_shiftRed: 0.3,
-              u_shiftBlue: 0.3,
-              u_distortion: 0,
-              u_contour: 0,
-              u_angle: 45,
-              u_scale: 8,
-              u_shape: 0,
-              u_offsetX: 0.1,
-              u_offsetY: -0.1,
-            },
-            undefined,
-            0,
-            1800,
-            1
-          );
-          shaderMount.current = mount;
+        const mount = new ShaderMount(
+          shaderRef.current,
+          liquidMetalFragmentShader,
+          {
+            u_colorBack: [0, 0, 0, 0],
+            u_colorTint: [0.92, 0.88, 1, 0.14],
+            u_repetition: 4,
+            u_softness: 0.5,
+            u_shiftRed: 0.3,
+            u_shiftBlue: 0.3,
+            u_distortion: 0,
+            u_contour: 0,
+            u_angle: 45,
+            u_scale: 8,
+            u_shape: 0,
+            u_offsetX: 0.1,
+            u_offsetY: -0.1,
+          },
+          undefined,
+          0,
+          1800,
+          1
+        );
+        shaderMount.current = mount;
 
-          let isSoftwareWebGl = false;
-          try {
-            const gl = mount.canvasElement.getContext("webgl2");
-            if (gl) {
-              const debugExt = gl.getExtension("WEBGL_debug_renderer_info");
-              const renderer = String(
-                (debugExt
-                  ? gl.getParameter(debugExt.UNMASKED_RENDERER_WEBGL)
-                  : gl.getParameter(gl.RENDERER)) ?? ""
-              );
-              isSoftwareWebGl = /SwiftShader|llvmpipe|Software/i.test(renderer);
-            }
-          } catch {
-            isSoftwareWebGl = false;
+        let isSoftwareWebGl = false;
+        try {
+          const gl = mount.canvasElement.getContext("webgl2");
+          if (gl) {
+            const debugExt = gl.getExtension("WEBGL_debug_renderer_info");
+            const renderer = String(
+              (debugExt
+                ? gl.getParameter(debugExt.UNMASKED_RENDERER_WEBGL)
+                : gl.getParameter(gl.RENDERER)) ?? ""
+            );
+            isSoftwareWebGl = /SwiftShader|llvmpipe|Software/i.test(renderer);
           }
+        } catch {
+          isSoftwareWebGl = false;
+        }
 
-          const shouldPauseShader = reducedMotion || isSoftwareWebGl;
-          staticShaderRef.current = shouldPauseShader;
-          if (!shouldPauseShader) {
-            mount.setSpeed(0.6);
-          }
+        const shouldPauseShader = !allowContinuous || isSoftwareWebGl;
+        staticShaderRef.current = shouldPauseShader;
+        if (shouldPauseShader) {
+          freezeTimer = window.setTimeout(() => {
+            shaderMount.current?.setSpeed?.(0);
+          }, 80);
+        } else {
+          syncShaderPlayback();
         }
       } catch (error) {
         console.error("Failed to load liquid metal shader:", error);
       }
     };
 
-    loadShader();
+    // Defer WebGL shader mount until after first paint so Hero LCP stays unblocked
+    const winWithIdle = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof winWithIdle.requestIdleCallback === "function") {
+      idleHandle = winWithIdle.requestIdleCallback(loadShader, { timeout: 220 });
+    } else {
+      timeoutHandle = window.setTimeout(loadShader, 60);
+    }
+
+    let observer: IntersectionObserver | null = null;
+    if (buttonRef.current && typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            isVisibleRef.current = entry.isIntersecting;
+          }
+          syncShaderPlayback();
+        },
+        { threshold: 0.01 }
+      );
+      observer.observe(buttonRef.current);
+    }
+
+    document.addEventListener("visibilitychange", syncShaderPlayback);
 
     return () => {
+      cancelled = true;
+      if (idleHandle !== null && typeof winWithIdle.cancelIdleCallback === "function") {
+        winWithIdle.cancelIdleCallback(idleHandle);
+      }
+      if (timeoutHandle !== null) window.clearTimeout(timeoutHandle);
+      if (freezeTimer !== null) window.clearTimeout(freezeTimer);
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", syncShaderPlayback);
+
       for (const timerId of timersRef.current) {
         window.clearTimeout(timerId);
       }
@@ -174,7 +198,7 @@ export function LiquidMetalButton({
   const handleMouseEnter = () => {
     isHoveredRef.current = true;
     setIsHovered(true);
-    if (!staticShaderRef.current) {
+    if (!staticShaderRef.current && isVisibleRef.current && !document.hidden) {
       shaderMount.current?.setSpeed?.(1);
     }
   };
@@ -183,7 +207,7 @@ export function LiquidMetalButton({
     isHoveredRef.current = false;
     setIsHovered(false);
     setIsPressed(false);
-    if (!staticShaderRef.current) {
+    if (!staticShaderRef.current && isVisibleRef.current && !document.hidden) {
       shaderMount.current?.setSpeed?.(0.6);
     }
   };

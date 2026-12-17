@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { SplitHeading } from './SplitHeading';
 
 const ROW_ONE = [
@@ -43,8 +43,35 @@ function TickerLine({ items, direction }: { items: string[]; direction: 'left' |
 }
 
 export function DesignTickersSection() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          setInView(entry.isIntersecting);
+        }
+      },
+      { threshold: 0.05, rootMargin: '120px 0px' }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section aria-labelledby="tickers-heading" className="py-12 sm:py-16 overflow-hidden">
+    <section
+      ref={sectionRef}
+      aria-labelledby="tickers-heading"
+      className={`cv-section py-12 sm:py-16 overflow-hidden ${inView ? '' : 'ticker-paused'}`}
+    >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 text-center mb-8">
         <p className="text-xs font-medium tracking-widest text-violet-300 uppercase mb-2">
           Full-Spectrum Studio

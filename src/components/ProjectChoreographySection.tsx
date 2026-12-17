@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import media from '../assets/media.json';
 import { REEL_CATEGORIES, ReelItem } from '../data/reels';
 import { SplitHeading } from './SplitHeading';
+import { OptimizedPicture } from './OptimizedPicture';
 
 interface ChoreographyProject {
   id: string;
@@ -115,9 +116,12 @@ export function ProjectChoreographySection({ onSelectReel }: ProjectChoreography
               >
                 {/* Masked Image Frame scaling to 1.08 on hover */}
                 <div className="relative w-full aspect-[4/3] overflow-hidden bg-zinc-900">
-                  <img
+                  <OptimizedPicture
                     src={project.imageSrc}
                     alt={`${project.title} — ${project.category}`}
+                    width={640}
+                    height={480}
+                    loading="lazy"
                     referrerPolicy="no-referrer"
                     className={`h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isHovered ? 'scale-[1.08]' : 'scale-100'

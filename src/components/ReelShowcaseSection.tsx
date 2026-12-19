@@ -1,7 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { REEL_CATEGORIES, ReelCategory, ReelItem } from '../data/reels';
-import { computeCarouselScrollTarget, toggleReelAudioId } from '../utils/portfolio';
+import {
+  computeCarouselScrollTarget,
+  resolveReelPlaybackState,
+  toggleReelAudioId,
+} from '../utils/portfolio';
 import { studioAudio } from '../utils/ambientAudio';
 import { OptimizedPicture, toWebpPath } from './OptimizedPicture';
 import { SplitHeading } from './SplitHeading';
@@ -27,6 +31,7 @@ function ReelCard({
   isActiveVideo,
   isTabHidden,
   onVideoVisibleChange,
+  onStartPlay,
   onTogglePlay,
   onToggleAudio,
 }: {
@@ -37,6 +42,7 @@ function ReelCard({
   isActiveVideo: boolean;
   isTabHidden: boolean;
   onVideoVisibleChange: (reelId: string, visible: boolean) => void;
+  onStartPlay: (id: string) => void;
   onTogglePlay: (id: string) => void;
   onToggleAudio: (reel: ReelItem) => void;
 }) {
@@ -87,28 +93,24 @@ function ReelCard({
     };
   }, [reel.id, reel.videoSrc, reel.embedSrc, onVideoVisibleChange]);
 
-  const requiresClickForPlay = Boolean((reel.embedSrc || reel.videoSrc) && reel.blurThumbnail);
-  const shouldMountVideo = Boolean(
-    reel.videoSrc &&
-      !videoError &&
-      (categoryInView || cardInView) &&
-      (!requiresClickForPlay || mediaStarted)
-  );
-  const shouldMountEmbed = Boolean(
-    !shouldMountVideo &&
-      reel.embedSrc &&
-      !embedError &&
-      (categoryInView || cardInView) &&
-      (!requiresClickForPlay || mediaStarted)
-  );
-  const shouldPlayVideo = Boolean(
-    shouldMountVideo &&
-      (requiresClickForPlay || (isPlaying && isActiveVideo)) &&
-      !isTabHidden &&
-      cardInView &&
-      categoryInView
-  );
-  const isWaitingForMediaStart = requiresClickForPlay && !mediaStarted;
+  const {
+    isWaitingForMediaStart,
+    shouldMountVideo,
+    shouldMountEmbed,
+    shouldPlayVideo,
+  } = resolveReelPlaybackState({
+    hasVideoSrc: Boolean(reel.videoSrc),
+    hasEmbedSrc: Boolean(reel.embedSrc),
+    blurThumbnail: Boolean(reel.blurThumbnail),
+    videoError,
+    embedError,
+    mediaStarted,
+    isPlaying,
+    isActiveVideo,
+    categoryInView,
+    cardInView,
+    isTabHidden,
+  });
 
   useEffect(() => {
     const videoEl = videoRef.current;
@@ -129,6 +131,7 @@ function ReelCard({
     <article
       ref={cardRef}
       data-testid={`reel-card-${reel.id}`}
+      data-playing={shouldMountVideo ? (shouldPlayVideo ? 'true' : 'false') : isPlaying && !isWaitingForMediaStart ? 'true' : 'false'}
       className="group relative shrink-0 snap-start w-[184px] sm:w-[216px] rounded-2xl overflow-hidden border border-white/20 bg-zinc-950/70 transition-transform duration-200 hover:-translate-y-1 hover:border-white/35"
       style={{ aspectRatio: '9 / 16' }}
     >
@@ -216,10 +219,12 @@ function ReelCard({
             onClick={() => {
               if (isWaitingForMediaStart) {
                 setMediaStarted(true);
+                onStartPlay(reel.id);
                 return;
               }
               onTogglePlay(reel.id);
             }}
+            aria-pressed={!(isWaitingForMediaStart || !isPlaying)}
             aria-label={
               isWaitingForMediaStart || !isPlaying
                 ? `Play preview of ${reel.title}`
@@ -231,7 +236,7 @@ function ReelCard({
               className={`glass-btn-subtle flex h-11 w-11 items-center justify-center rounded-full text-white transition-opacity duration-200 ${
                 isWaitingForMediaStart || !isPlaying
                   ? 'opacity-100'
-                  : 'opacity-0 group-hover:opacity-100'
+                  : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
               }`}
             >
               {isWaitingForMediaStart || !isPlaying ? (
@@ -294,6 +299,10 @@ function CategoryCarousel({
       stepPx: 440,
     });
     track.scrollTo({ left: nextLeft, behavior: 'smooth' });
+  };
+
+  const handleStartPlay = (reelId: string) => {
+    setPausedMap((prev) => (prev[reelId] ? { ...prev, [reelId]: false } : prev));
   };
 
   const handleTogglePlay = (reelId: string) => {
@@ -383,6 +392,7 @@ function CategoryCarousel({
               isActiveVideo={activeVideoId === reel.id}
               isTabHidden={isTabHidden}
               onVideoVisibleChange={onVideoVisibleChange}
+              onStartPlay={handleStartPlay}
               onTogglePlay={handleTogglePlay}
               onToggleAudio={onToggleAudio}
             />

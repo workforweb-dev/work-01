@@ -58,6 +58,66 @@ export function toggleReelAudioId(
   return currentUnmutedId === targetReelId ? null : targetReelId;
 }
 
+export interface ReelPlaybackInput {
+  hasVideoSrc: boolean;
+  hasEmbedSrc: boolean;
+  blurThumbnail: boolean;
+  videoError: boolean;
+  embedError: boolean;
+  mediaStarted: boolean;
+  isPlaying: boolean;
+  isActiveVideo: boolean;
+  categoryInView: boolean;
+  cardInView: boolean;
+  isTabHidden: boolean;
+}
+
+export interface ReelPlaybackState {
+  requiresClickForPlay: boolean;
+  isWaitingForMediaStart: boolean;
+  shouldMountVideo: boolean;
+  shouldMountEmbed: boolean;
+  shouldPlayVideo: boolean;
+}
+
+/**
+ * Resolves mounting and playback state for a portfolio reel card.
+ * Ensures user-started click-to-play videos (e.g. Corporate Event) properly pause
+ * when toggled off instead of staying forced into playback.
+ */
+export function resolveReelPlaybackState(input: ReelPlaybackInput): ReelPlaybackState {
+  const requiresClickForPlay = Boolean(
+    (input.hasEmbedSrc || input.hasVideoSrc) && input.blurThumbnail
+  );
+  const inView = input.categoryInView || input.cardInView;
+  const canRevealMedia = !requiresClickForPlay || input.mediaStarted;
+
+  const shouldMountVideo = Boolean(
+    input.hasVideoSrc && !input.videoError && inView && canRevealMedia
+  );
+  const shouldMountEmbed = Boolean(
+    !shouldMountVideo && input.hasEmbedSrc && !input.embedError && inView && canRevealMedia
+  );
+  const allowedToPlay = requiresClickForPlay
+    ? input.mediaStarted && input.isPlaying
+    : input.isPlaying && input.isActiveVideo;
+  const shouldPlayVideo = Boolean(
+    shouldMountVideo &&
+      allowedToPlay &&
+      !input.isTabHidden &&
+      input.cardInView &&
+      input.categoryInView
+  );
+
+  return {
+    requiresClickForPlay,
+    isWaitingForMediaStart: requiresClickForPlay && !input.mediaStarted,
+    shouldMountVideo,
+    shouldMountEmbed,
+    shouldPlayVideo,
+  };
+}
+
 /**
  * Computes the next horizontal scrollLeft offset for a category carousel given card step width.
  */

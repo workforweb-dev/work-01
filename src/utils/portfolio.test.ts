@@ -5,6 +5,7 @@ import {
   computeSmoothScrollStep,
   getNavIndicatorIndex,
   resolveActiveSection,
+  resolveReelPlaybackState,
   toggleReelAudioId,
 } from './portfolio';
 
@@ -109,3 +110,70 @@ test('computeSmoothScrollStep eases monotonically and clamps targets', () => {
   assert.equal(negative.done, true);
   assert.equal(negative.nextY, 0);
 });
+
+test('resolveReelPlaybackState pauses click-to-play video reels when toggled off', () => {
+  const base = {
+    hasVideoSrc: true,
+    hasEmbedSrc: false,
+    blurThumbnail: true,
+    videoError: false,
+    embedError: false,
+    categoryInView: true,
+    cardInView: true,
+    isTabHidden: false,
+  };
+
+  // Before first click: stays on blurred thumbnail, not mounted or playing
+  const initial = resolveReelPlaybackState({
+    ...base,
+    mediaStarted: false,
+    isPlaying: true,
+    isActiveVideo: true,
+  });
+  assert.equal(initial.isWaitingForMediaStart, true);
+  assert.equal(initial.shouldMountVideo, false);
+  assert.equal(initial.shouldPlayVideo, false);
+
+  // After user clicks Play (even on a non-first visible card): mounts and plays
+  const playingSecondary = resolveReelPlaybackState({
+    ...base,
+    mediaStarted: true,
+    isPlaying: true,
+    isActiveVideo: false,
+  });
+  assert.equal(playingSecondary.isWaitingForMediaStart, false);
+  assert.equal(playingSecondary.shouldMountVideo, true);
+  assert.equal(playingSecondary.shouldPlayVideo, true);
+
+  // After user clicks Pause: stays mounted on current frame, stops playing
+  const paused = resolveReelPlaybackState({
+    ...base,
+    mediaStarted: true,
+    isPlaying: false,
+    isActiveVideo: true,
+  });
+  assert.equal(paused.shouldMountVideo, true);
+  assert.equal(paused.shouldPlayVideo, false);
+
+  // Hidden tab pauses playback even if user left it playing
+  const hiddenTab = resolveReelPlaybackState({
+    ...base,
+    mediaStarted: true,
+    isPlaying: true,
+    isActiveVideo: true,
+    isTabHidden: true,
+  });
+  assert.equal(hiddenTab.shouldPlayVideo, false);
+
+  // Non-blurred autoplay videos still enforce single active video
+  const inactiveAutoplay = resolveReelPlaybackState({
+    ...base,
+    blurThumbnail: false,
+    mediaStarted: false,
+    isPlaying: true,
+    isActiveVideo: false,
+  });
+  assert.equal(inactiveAutoplay.shouldMountVideo, true);
+  assert.equal(inactiveAutoplay.shouldPlayVideo, false);
+});
+

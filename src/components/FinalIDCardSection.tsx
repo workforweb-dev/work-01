@@ -33,18 +33,18 @@ export const ID_CARD_CONFIG = {
   whatsappHref: 'https://wa.me/916267305466',
   whatsappLabel: '+91 62673 05466',
   colors: {
-    sectionBackground:
-      'linear-gradient(180deg, rgba(7,5,18,0) 0%, #310873 10%, #4C12C9 36%, #450EB0 62%, #2F0772 88%, rgba(7,5,18,0.55) 100%)',
+    sectionBackground: 'transparent',
     spotlight:
-      'radial-gradient(circle, rgba(168, 85, 247, 0.52) 0%, rgba(126, 34, 206, 0.28) 40%, rgba(59, 7, 100, 0) 72%)',
-    accentLime: '#D4FF00',
-    frontBg: '#FAF5F0',
-    frontText: '#111116',
-    frontSubtext: '#2B2B36',
-    backBg: '#120724',
-    backText: '#FAF5F0',
-    strapBg: '#D4FF00',
-    punchSlotBg: '#3A088B',
+      'radial-gradient(circle, rgba(168, 85, 247, 0.34) 0%, rgba(124, 58, 237, 0.14) 44%, rgba(0, 0, 0, 0) 74%)',
+    accent: '#C084FC',
+    accentStrong: '#A855F7',
+    frontBg: '#F4F0FA',
+    frontText: '#0F0A1C',
+    frontSubtext: '#3B3154',
+    backBg: '#0E081D',
+    backText: '#F5F3FF',
+    strapBg: '#6D28D9',
+    punchSlotBg: '#1C0F38',
   },
 } as const;
 
@@ -189,8 +189,8 @@ function MetallicSwivelHookAndConnector({ isCompact }: { isCompact: boolean }) {
         />
         <path
           d="M55 95 C51 104 50 118 54 124 C58 129 64 127 67 120 C70 113 69 103 65 95 Z"
-          fill="#390784"
-          fillOpacity="0.9"
+          fill="#120B24"
+          fillOpacity="0.92"
         />
         <path d="M46 102 L44 122" stroke="#E4E4E7" strokeWidth="3.5" strokeLinecap="round" />
         <circle cx="60" cy="54" r="3" fill="url(#rivet-chrome)" />
@@ -666,287 +666,298 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
       id="id-card-showcase"
       data-testid="final-id-card-section"
       aria-labelledby="final-id-cta-heading"
-      className="relative z-10 overflow-hidden pt-16 pb-24 sm:pt-20 sm:pb-24 px-4 sm:px-6 lg:px-8"
+      className="relative z-10 py-14 pb-24 sm:py-20 px-4 sm:px-6 lg:px-8 scroll-mt-24"
       style={{ background: ID_CARD_CONFIG.colors.sectionBackground }}
     >
-      {/* Top & Bottom Edge Scrims */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/55 to-transparent"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#070512]/80 to-transparent"
-      />
-
-      {/* Ambient Background Graphics & Faded Typography */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div
-          className="absolute top-1/2 left-1/2 lg:left-[68%] -translate-x-1/2 -translate-y-1/2 h-[560px] w-[560px] sm:h-[780px] sm:w-[780px] rounded-full"
-          style={{ background: ID_CARD_CONFIG.colors.spotlight }}
-        />
-
-        <DotMatrixGrid className="hidden md:grid absolute top-14 left-10 opacity-45" />
-        <DotMatrixGrid className="hidden lg:grid absolute bottom-16 right-12 opacity-45" />
-
-        <span className="hidden sm:block absolute top-12 left-[6%] text-[5rem] lg:text-[7rem] font-extrabold tracking-tight leading-none text-violet-100/[0.12] select-none">
-          Web
-        </span>
-        <span className="hidden sm:block absolute bottom-16 left-[12%] text-[4.5rem] lg:text-[6.5rem] font-black tracking-tight leading-none text-violet-100/[0.11] select-none">
-          UI/UX
-        </span>
-        <span className="hidden md:block absolute top-20 right-[8%] text-[5rem] lg:text-[7.5rem] font-black tracking-tight leading-none text-violet-100/[0.12] select-none">
-          Dev
-        </span>
-        <span
-          className="hidden lg:block absolute bottom-14 right-[6%] text-[4.5rem] lg:text-[6.5rem] font-bold tracking-tight leading-none select-none"
-          style={{
-            color: 'transparent',
-            WebkitTextStroke: '1.5px rgba(233, 213, 255, 0.2)',
-          }}
-        >
-          Designer
-        </span>
-
-        {/* Decorative Neon-Lime Curved Line */}
-        <svg
-          viewBox="0 0 1440 720"
-          preserveAspectRatio="none"
-          className="hidden md:block absolute inset-0 h-full w-full opacity-80"
-          fill="none"
-        >
-          <path
-            d="M-40 520 C260 460 520 580 860 360 C1080 220 1240 170 1500 120"
-            stroke={ID_CARD_CONFIG.colors.accentLime}
-            strokeWidth="4.5"
-            strokeLinecap="round"
-          />
-        </svg>
-      </div>
-
-      {/* Main Split Layout: Desktop = Headline & Buttons Left, Card Right | Mobile = Smaller Card Above Headline */}
-      <div className="relative z-10 mx-auto max-w-6xl grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-12">
-        {/* Copy & CTA Column */}
-        <motion.div
-          initial={reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-          animate={hasEntered ? { opacity: 1, y: 0 } : undefined}
-          transition={{ duration: reducedMotion ? 0.01 : 0.48, delay: reducedMotion ? 0 : 0.14 }}
-          className="order-2 lg:order-1 lg:col-span-6 text-center lg:text-left"
-        >
-          <h2
-            id="final-id-cta-heading"
-            className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.06] text-white"
-          >
-            Let’s Build Something Amazing
-          </h2>
-
-          <p className="mt-4 max-w-lg mx-auto lg:mx-0 text-sm sm:text-base text-violet-100/90 leading-relaxed">
-            Ready to elevate your digital presence? Let’s craft a bold, high-converting website or
-            interactive experience tailored to your brand.
-          </p>
-
-          <div className="mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-3">
-            <button
-              type="button"
-              onClick={onWorkTogether}
-              data-testid="final-id-cta-button"
-              className="group inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full px-7 py-3 text-sm font-extrabold tracking-wide shadow-[0_14px_34px_-10px_rgba(212,255,0,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#E3FF47] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/80 whitespace-nowrap shrink-0 cursor-pointer"
-              style={{
-                backgroundColor: ID_CARD_CONFIG.colors.accentLime,
-                color: ID_CARD_CONFIG.colors.frontText,
-              }}
-            >
-              <span>Let’s Work Together</span>
-              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsFlipped((prev) => !prev)}
-              aria-pressed={isFlipped}
-              data-testid="id-card-flip-button"
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-3 text-sm font-bold tracking-wide text-white backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#D4FF00] whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <RotateCw className="h-4 w-4" aria-hidden="true" />
-              <span>{isFlipped ? 'Flip Back' : 'Flip Card'}</span>
-            </button>
-          </div>
-        </motion.div>
-
-        {/* Interactive Lanyard ID Card Column */}
-        <div className="order-1 lg:order-2 lg:col-span-6 flex flex-col items-center">
+      {/* Unified Rounded Glass Boundary — blends seamlessly with the live purple wallpaper above and footer below */}
+      <div className="glass-panel relative mx-auto max-w-6xl overflow-hidden rounded-[32px] sm:rounded-[40px] px-5 pt-6 pb-10 sm:px-10 sm:pt-8 sm:pb-12 lg:px-14 bg-[#0B0718]/55 border border-white/15">
+        {/* Soft Ambient Background Graphics & Clipped Theme Ribbons */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div
-            ref={stageRef}
-            data-testid="id-card-interactive-stage"
-            data-dragging={isDragging ? 'true' : 'false'}
-            data-flipped={isFlipped ? 'true' : 'false'}
-            onPointerMove={handleStagePointerMove}
-            onPointerEnter={handleStagePointerEnter}
-            onPointerLeave={handleStagePointerLeave}
-            className="relative w-full max-w-[440px] flex flex-col items-center select-none pt-1 pb-4"
+            className="absolute top-1/2 left-1/2 lg:left-[70%] -translate-x-1/2 -translate-y-1/2 h-[480px] w-[480px] sm:h-[680px] sm:w-[680px] rounded-full"
+            style={{ background: ID_CARD_CONFIG.colors.spotlight }}
+          />
+          <div
+            className="absolute -top-24 -left-24 h-[340px] w-[340px] rounded-full"
             style={{
-              perspective: '1500px',
-              minHeight: `${stageReservedHeight}px`,
+              background:
+                'radial-gradient(circle, rgba(139, 92, 246, 0.22) 0%, rgba(139, 92, 246, 0) 70%)',
+            }}
+          />
+
+          <DotMatrixGrid className="hidden md:grid absolute top-28 left-8 opacity-25" />
+          <DotMatrixGrid className="hidden lg:grid absolute top-28 right-8 opacity-25" />
+
+          <span className="hidden sm:block absolute top-8 left-8 text-[4.25rem] lg:text-[5.5rem] font-extrabold tracking-tight leading-none text-violet-200/[0.06] select-none">
+            Web
+          </span>
+          <span className="hidden sm:block absolute bottom-6 left-10 text-[4rem] lg:text-[5rem] font-black tracking-tight leading-none text-violet-200/[0.05] select-none">
+            UI/UX
+          </span>
+          <span className="hidden md:block absolute top-8 right-8 text-[4.25rem] lg:text-[5.5rem] font-black tracking-tight leading-none text-violet-200/[0.06] select-none">
+            Dev
+          </span>
+          <span
+            className="hidden lg:block absolute bottom-6 left-[34%] text-[3.25rem] lg:text-[4rem] font-bold tracking-tight leading-none select-none opacity-55"
+            style={{
+              color: 'transparent',
+              WebkitTextStroke: '1px rgba(196, 181, 253, 0.16)',
             }}
           >
-            {/* Top Center Anchor Grommet */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none relative z-30 h-2.5 w-16 sm:w-20 rounded-full bg-[#16082E] border border-white/25 shadow-[inset_0_2px_4px_rgba(0,0,0,0.85),0_4px_12px_rgba(0,0,0,0.4)]"
+            Designer
+          </span>
+
+          {/* Subtle Theme-Matched Orchid Curved Ribbon */}
+          <svg
+            viewBox="0 0 1440 720"
+            preserveAspectRatio="none"
+            className="hidden md:block absolute inset-0 h-full w-full opacity-55"
+            fill="none"
+          >
+            <defs>
+              <linearGradient id="id-ribbon-violet" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#A855F7" stopOpacity="0" />
+                <stop offset="30%" stopColor="#C084FC" stopOpacity="0.55" />
+                <stop offset="72%" stopColor="#E9D5FF" stopOpacity="0.7" />
+                <stop offset="100%" stopColor="#9333EA" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M-40 540 C280 480 540 580 880 350 C1080 215 1240 165 1500 120"
+              stroke="url(#id-ribbon-violet)"
+              strokeWidth="3"
+              strokeLinecap="round"
             />
+          </svg>
 
-            {/* Decorative Neon-Lime Starbursts */}
-            <motion.div
-              aria-hidden="true"
-              initial={reducedMotion ? { opacity: 0.9, scale: 1 } : { opacity: 0, scale: 0.78 }}
-              animate={hasEntered ? { opacity: 0.95, scale: 1 } : undefined}
-              transition={{ duration: reducedMotion ? 0.01 : 0.5 }}
-              className="pointer-events-none absolute top-[156px] sm:top-[196px] left-1 sm:left-0 z-0"
-              style={{ color: ID_CARD_CONFIG.colors.accentLime }}
+          {/* Subtle inner top sheen matching glass-hero */}
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-200/30 to-transparent" />
+        </div>
+
+        {/* Main Split Layout: Desktop = Headline & Buttons Left, Card Right | Mobile = Smaller Card Above Headline */}
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-10">
+          {/* Copy & CTA Column */}
+          <motion.div
+            initial={reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+            animate={hasEntered ? { opacity: 1, y: 0 } : undefined}
+            transition={{ duration: reducedMotion ? 0.01 : 0.48, delay: reducedMotion ? 0 : 0.14 }}
+            className="order-2 lg:order-1 lg:col-span-6 text-center lg:text-left"
+          >
+            <p className="text-xs font-medium tracking-widest text-violet-300 uppercase mb-3">
+              Direct Collaboration · Creator Pass
+            </p>
+
+            <h2
+              id="final-id-cta-heading"
+              className="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.08] text-white"
             >
-              <StarburstShape className="h-16 w-16 sm:h-24 sm:w-24 drop-shadow-[0_10px_24px_rgba(212,255,0,0.22)]" />
-            </motion.div>
+              Let’s Build Something{' '}
+              <span className="font-serif italic font-semibold gradient-text pr-1.5">Amazing</span>
+            </h2>
 
-            <motion.div
-              aria-hidden="true"
-              initial={reducedMotion ? { opacity: 0.92, scale: 1 } : { opacity: 0, scale: 0.78 }}
-              animate={hasEntered ? { opacity: 0.95, scale: 1 } : undefined}
-              transition={{ duration: reducedMotion ? 0.01 : 0.5, delay: reducedMotion ? 0 : 0.14 }}
-              className="pointer-events-none absolute bottom-5 right-1 sm:bottom-6 sm:right-0 z-0"
-              style={{ color: ID_CARD_CONFIG.colors.accentLime }}
-            >
-              <StarburstShape className="h-12 w-12 sm:h-16 sm:w-16 drop-shadow-[0_8px_18px_rgba(0,0,0,0.3)]" />
-            </motion.div>
+            <p className="mt-4 max-w-lg mx-auto lg:mx-0 text-sm sm:text-base text-zinc-300 leading-relaxed">
+              Ready to elevate your digital presence? Let’s craft a bold, high-converting website or
+              interactive experience tailored to your brand.
+            </p>
 
-            {/* Coupled Pendulum Assembly */}
+            <div className="mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+              <button
+                type="button"
+                onClick={onWorkTogether}
+                data-testid="final-id-cta-button"
+                className="group inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#F3E8FF] via-[#D8B4FE] to-[#A855F7] px-7 py-3 text-sm font-bold tracking-wide text-[#0E071D] shadow-[0_14px_34px_-10px_rgba(168,85,247,0.55)] transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-300/80 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span>Let’s Work Together</span>
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsFlipped((prev) => !prev)}
+                aria-pressed={isFlipped}
+                data-testid="id-card-flip-button"
+                className="glass-btn-subtle inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold tracking-wide text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/[0.18] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-400 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <RotateCw className="h-4 w-4 text-violet-300" aria-hidden="true" />
+                <span>{isFlipped ? 'Flip Back' : 'Flip Card'}</span>
+              </button>
+            </div>
+          </motion.div>
+
+          {/* Interactive Lanyard ID Card Column */}
+          <div className="order-1 lg:order-2 lg:col-span-6 flex flex-col items-center">
             <div
-              ref={strapPivotRef}
-              data-testid="id-card-strap-pivot"
-              className="absolute top-1 left-1/2 origin-top will-change-transform"
-              style={{ transform: 'translate3d(-50%, 0, 0)', transformStyle: 'preserve-3d' }}
+              ref={stageRef}
+              data-testid="id-card-interactive-stage"
+              data-dragging={isDragging ? 'true' : 'false'}
+              data-flipped={isFlipped ? 'true' : 'false'}
+              onPointerMove={handleStagePointerMove}
+              onPointerEnter={handleStagePointerEnter}
+              onPointerLeave={handleStagePointerLeave}
+              className="relative w-full max-w-[440px] flex flex-col items-center select-none pt-1 pb-4"
+              style={{
+                perspective: '1500px',
+                minHeight: `${stageReservedHeight}px`,
+              }}
             >
-              {/* Woven Neon-Lime Lanyard Strap */}
+              {/* Top Center Anchor Grommet */}
               <div
-                className="pointer-events-none relative z-10"
-                style={{ clipPath: 'inset(0px -32px -240px -32px)' }}
-              >
-                <div
-                  ref={strapFabricRef}
-                  data-testid="id-card-strap"
-                  className="pointer-events-none relative z-10 w-10 sm:w-[48px] origin-bottom rounded-b-[4px] shadow-[0_12px_26px_rgba(0,0,0,0.42)] flex flex-col items-center justify-end pb-3 will-change-transform overflow-hidden"
-                  style={{
-                    height: '420px',
-                    transform: `translate3d(0, ${baseStrapLen - 420}px, 0)`,
-                    backgroundColor: ID_CARD_CONFIG.colors.strapBg,
-                    backgroundImage:
-                      'linear-gradient(90deg, rgba(16,24,0,0.22) 0%, rgba(255,255,255,0.24) 24%, rgba(255,255,255,0.42) 50%, rgba(255,255,255,0.16) 78%, rgba(16,24,0,0.26) 100%), repeating-linear-gradient(45deg, rgba(0,0,0,0.065) 0px, rgba(0,0,0,0.065) 2px, transparent 2px, transparent 4px)',
-                  }}
-                >
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1.5 border-l border-dashed border-[#243000]/40" />
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-1.5 border-r border-dashed border-[#243000]/40" />
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-x-1.5 bottom-8 border-t border-dashed border-[#243000]/30" />
-                  <StarburstShape className="relative z-10 h-4 w-4 sm:h-5 sm:w-5 text-[#18181B] mb-1.5" />
-                  <span
-                    className="relative z-10 h-2.5 w-2.5 rounded-full shadow-[inset_0_1px_2px_rgba(255,255,255,0.95),0_1px_3px_rgba(0,0,0,0.65)]"
-                    style={{ background: 'radial-gradient(circle at 35% 30%, #ffffff, #a1a1aa 58%, #3f3f46)' }}
-                  />
-                </div>
-              </div>
+                aria-hidden="true"
+                className="pointer-events-none relative z-30 h-2.5 w-16 sm:w-20 rounded-full bg-[#120A26] border border-violet-200/30 shadow-[inset_0_2px_4px_rgba(0,0,0,0.85),0_4px_14px_rgba(168,85,247,0.28)]"
+              />
 
-              {/* Metallic Clasp + Flippable ID Card */}
+              {/* Decorative Violet Starbursts — positioned cleanly behind the card */}
+              <motion.div
+                aria-hidden="true"
+                initial={reducedMotion ? { opacity: 0.72, scale: 1 } : { opacity: 0, scale: 0.78 }}
+                animate={hasEntered ? { opacity: 0.75, scale: 1 } : undefined}
+                transition={{ duration: reducedMotion ? 0.01 : 0.5 }}
+                className="pointer-events-none absolute top-[156px] sm:top-[196px] left-1 sm:left-0 z-0"
+                style={{ color: ID_CARD_CONFIG.colors.accent }}
+              >
+                <StarburstShape className="h-14 w-14 sm:h-20 sm:w-20 drop-shadow-[0_10px_24px_rgba(192,132,252,0.35)]" />
+              </motion.div>
+
+              <motion.div
+                aria-hidden="true"
+                initial={reducedMotion ? { opacity: 0.72, scale: 1 } : { opacity: 0, scale: 0.78 }}
+                animate={hasEntered ? { opacity: 0.75, scale: 1 } : undefined}
+                transition={{ duration: reducedMotion ? 0.01 : 0.5, delay: reducedMotion ? 0 : 0.14 }}
+                className="pointer-events-none absolute bottom-5 right-1 sm:bottom-6 sm:right-0 z-0"
+                style={{ color: ID_CARD_CONFIG.colors.accentStrong }}
+              >
+                <StarburstShape className="h-11 w-11 sm:h-14 sm:w-14 drop-shadow-[0_8px_20px_rgba(168,85,247,0.32)]" />
+              </motion.div>
+
+              {/* Coupled Pendulum Assembly */}
               <div
-                ref={claspJointRef}
-                data-testid="id-card-clasp-joint"
-                className="absolute top-0 left-1/2 will-change-transform"
-                style={{
-                  transform: `translate3d(-50%, ${baseStrapLen - strapToBailOverlap}px, 0)`,
-                  transformStyle: 'preserve-3d',
-                }}
+                ref={strapPivotRef}
+                data-testid="id-card-strap-pivot"
+                className="absolute top-1 left-1/2 origin-top will-change-transform"
+                style={{ transform: 'translate3d(-50%, 0, 0)', transformStyle: 'preserve-3d' }}
               >
+                {/* Woven Violet Lanyard Strap */}
                 <div
-                  ref={hookSwingRef}
-                  data-testid="id-card-swivel-hook"
-                  className="relative z-20 flex flex-col items-center origin-top will-change-transform pointer-events-none"
+                  className="pointer-events-none relative z-10"
+                  style={{ clipPath: 'inset(0px -32px -240px -32px)' }}
                 >
-                  <MetallicSwivelHookAndConnector isCompact={isCompact} />
+                  <div
+                    ref={strapFabricRef}
+                    data-testid="id-card-strap"
+                    className="pointer-events-none relative z-10 w-10 sm:w-[48px] origin-bottom rounded-b-[4px] shadow-[0_12px_26px_rgba(0,0,0,0.48)] flex flex-col items-center justify-end pb-3 will-change-transform overflow-hidden"
+                    style={{
+                      height: '420px',
+                      transform: `translate3d(0, ${baseStrapLen - 420}px, 0)`,
+                      backgroundColor: ID_CARD_CONFIG.colors.strapBg,
+                      backgroundImage:
+                        'linear-gradient(90deg, rgba(16,8,34,0.36) 0%, rgba(233,213,255,0.22) 24%, rgba(245,243,255,0.34) 50%, rgba(192,132,252,0.18) 78%, rgba(16,8,34,0.38) 100%), repeating-linear-gradient(45deg, rgba(0,0,0,0.1) 0px, rgba(0,0,0,0.1) 2px, transparent 2px, transparent 4px)',
+                    }}
+                  >
+                    <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1.5 border-l border-dashed border-violet-200/45" />
+                    <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-1.5 border-r border-dashed border-violet-200/45" />
+                    <span aria-hidden="true" className="pointer-events-none absolute inset-x-1.5 bottom-8 border-t border-dashed border-violet-200/35" />
+                    <StarburstShape className="relative z-10 h-4 w-4 sm:h-5 sm:w-5 text-[#F5F3FF] mb-1.5" />
+                    <span
+                      className="relative z-10 h-2.5 w-2.5 rounded-full shadow-[inset_0_1px_2px_rgba(255,255,255,0.95),0_1px_3px_rgba(0,0,0,0.65)]"
+                      style={{ background: 'radial-gradient(circle at 35% 30%, #ffffff, #a1a1aa 58%, #3f3f46)' }}
+                    />
+                  </div>
                 </div>
 
+                {/* Metallic Clasp + Flippable ID Card */}
                 <div
-                  ref={cardPivotRef}
-                  data-testid="id-card-drop-wrapper"
-                  role="button"
-                  tabIndex={0}
-                  aria-pressed={isFlipped}
-                  aria-label={`${ID_CARD_CONFIG.name} ID pass (${isFlipped ? 'back side' : 'front side'}). Press Enter or Space to flip, or drag to swing.`}
-                  draggable={false}
-                  onDragStart={(e) => e.preventDefault()}
-                  onPointerDown={handleCardPointerDown}
-                  onKeyDown={handleCardKeyDown}
-                  className="relative z-10 will-change-transform touch-pan-y cursor-grab active:cursor-grabbing rounded-[24px] sm:rounded-[28px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#D4FF00] focus-visible:ring-offset-4 focus-visible:ring-offset-[#3B088C]"
+                  ref={claspJointRef}
+                  data-testid="id-card-clasp-joint"
+                  className="absolute top-0 left-1/2 will-change-transform"
                   style={{
-                    marginTop: `${isCompact ? -20 : -26}px`,
-                    transformOrigin: `50% ${slotCenterFromCardTop}px`,
+                    transform: `translate3d(-50%, ${baseStrapLen - strapToBailOverlap}px, 0)`,
                     transformStyle: 'preserve-3d',
                   }}
                 >
-                  <motion.div
-                    data-testid="id-card-flip-container"
-                    initial={false}
-                    animate={{ rotateY: isFlipped ? 180 : 0 }}
-                    transition={
-                      reducedMotion
-                        ? { duration: 0 }
-                        : { type: 'spring', stiffness: 230, damping: 25, mass: 0.9 }
-                    }
-                    className="relative w-[262px] sm:w-[344px] md:w-[366px]"
-                    style={{ transformStyle: 'preserve-3d' }}
+                  <div
+                    ref={hookSwingRef}
+                    data-testid="id-card-swivel-hook"
+                    className="relative z-20 flex flex-col items-center origin-top will-change-transform pointer-events-none"
                   >
-                    {/* FRONT FACE */}
-                    <div
-                      ref={cardBodyRef}
-                      data-testid="id-card-3d-body"
-                      aria-hidden={isFlipped}
-                      draggable={false}
-                      onDragStart={(e) => e.preventDefault()}
-                      className={`relative w-full rounded-[24px] sm:rounded-[28px] px-4 pt-7 pb-4 sm:px-6 sm:pt-11 sm:pb-6 ${
-                        isFlipped ? 'pointer-events-none' : 'pointer-events-auto'
-                      }`}
-                      style={{
-                        backgroundColor: ID_CARD_CONFIG.colors.frontBg,
-                        color: ID_CARD_CONFIG.colors.frontText,
-                        backfaceVisibility: 'hidden',
-                        WebkitBackfaceVisibility: 'hidden',
-                        transformStyle: 'preserve-3d',
-                        boxShadow:
-                          '0px 28px 46px -14px rgba(10, 4, 24, 0.64), 0 0 0 1px rgba(255,255,255,0.55), inset 0 1px 0 rgba(255,255,255,0.92)',
-                      }}
-                    >
-                      {/* Die-Cut Lanyard Punch Slot */}
-                      <div
-                        aria-hidden="true"
-                        className="mx-auto -mt-3.5 sm:-mt-5 mb-3 sm:mb-4 h-3 w-14 sm:h-3.5 sm:w-20 rounded-full shadow-[inset_0_2px_5px_rgba(0,0,0,0.75),0_1px_0_rgba(255,255,255,0.82)]"
-                        style={{ backgroundColor: ID_CARD_CONFIG.colors.punchSlotBg }}
-                      />
+                    <MetallicSwivelHookAndConnector isCompact={isCompact} />
+                  </div>
 
-                      {/* Holographic & Specular Sheen */}
+                  <div
+                    ref={cardPivotRef}
+                    data-testid="id-card-drop-wrapper"
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={isFlipped}
+                    aria-label={`${ID_CARD_CONFIG.name} ID pass (${isFlipped ? 'back side' : 'front side'}). Press Enter or Space to flip, or drag to swing.`}
+                    draggable={false}
+                    onDragStart={(e) => e.preventDefault()}
+                    onPointerDown={handleCardPointerDown}
+                    onKeyDown={handleCardKeyDown}
+                    className="relative z-10 will-change-transform touch-pan-y cursor-grab active:cursor-grabbing rounded-[24px] sm:rounded-[28px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-400 focus-visible:ring-offset-4 focus-visible:ring-offset-[#0E081D]"
+                    style={{
+                      marginTop: `${isCompact ? -20 : -26}px`,
+                      transformOrigin: `50% ${slotCenterFromCardTop}px`,
+                      transformStyle: 'preserve-3d',
+                    }}
+                  >
+                    <motion.div
+                      data-testid="id-card-flip-container"
+                      initial={false}
+                      animate={{ rotateY: isFlipped ? 180 : 0 }}
+                      transition={
+                        reducedMotion
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 230, damping: 25, mass: 0.9 }
+                      }
+                      className="relative w-[262px] sm:w-[344px] md:w-[366px]"
+                      style={{ transformStyle: 'preserve-3d' }}
+                    >
+                      {/* FRONT FACE */}
                       <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 rounded-[24px] sm:rounded-[28px] overflow-hidden"
+                        ref={cardBodyRef}
+                        data-testid="id-card-3d-body"
+                        aria-hidden={isFlipped}
+                        draggable={false}
+                        onDragStart={(e) => e.preventDefault()}
+                        className={`relative w-full rounded-[24px] sm:rounded-[28px] px-4 pt-7 pb-4 sm:px-6 sm:pt-11 sm:pb-6 ${
+                          isFlipped ? 'pointer-events-none' : 'pointer-events-auto'
+                        }`}
+                        style={{
+                          backgroundColor: ID_CARD_CONFIG.colors.frontBg,
+                          color: ID_CARD_CONFIG.colors.frontText,
+                          backfaceVisibility: 'hidden',
+                          WebkitBackfaceVisibility: 'hidden',
+                          transformStyle: 'preserve-3d',
+                          boxShadow:
+                            '0px 28px 48px -14px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(233,213,255,0.65), inset 0 1px 0 rgba(255,255,255,0.95)',
+                        }}
                       >
+                        {/* Die-Cut Lanyard Punch Slot */}
                         <div
-                          ref={holoFrontRef}
-                          className="absolute -inset-[28%] transition-opacity duration-300 will-change-transform"
-                          style={{
-                            opacity: reducedMotion ? 0 : 0.08,
-                            background:
-                              'linear-gradient(128deg, rgba(168,85,247,0) 15%, rgba(212,255,0,0.32) 36%, rgba(192,132,252,0.4) 52%, rgba(56,189,248,0.28) 68%, rgba(255,255,255,0) 85%)',
-                            mixBlendMode: 'multiply',
-                          }}
+                          aria-hidden="true"
+                          className="mx-auto -mt-3.5 sm:-mt-5 mb-3 sm:mb-4 h-3 w-14 sm:h-3.5 sm:w-20 rounded-full shadow-[inset_0_2px_5px_rgba(0,0,0,0.8),0_1px_0_rgba(255,255,255,0.85)]"
+                          style={{ backgroundColor: ID_CARD_CONFIG.colors.punchSlotBg }}
                         />
+
+                        {/* Holographic & Specular Sheen */}
                         <div
-                          ref={glareFrontRef}
-                          className="absolute -inset-[45%] transition-opacity duration-200 will-change-transform"
-                          style={{
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 rounded-[24px] sm:rounded-[28px] overflow-hidden"
+                        >
+                          <div
+                            ref={holoFrontRef}
+                            className="absolute -inset-[28%] transition-opacity duration-300 will-change-transform"
+                            style={{
+                              opacity: reducedMotion ? 0 : 0.1,
+                              background:
+                                'linear-gradient(128deg, rgba(168,85,247,0) 15%, rgba(233,213,255,0.45) 36%, rgba(192,132,252,0.45) 54%, rgba(147,51,234,0.28) 70%, rgba(255,255,255,0) 86%)',
+                              mixBlendMode: 'multiply',
+                            }}
+                          />
+                          <div
+                            ref={glareFrontRef}
+                            className="absolute -inset-[45%] transition-opacity duration-200 will-change-transform"
+                            style={{
                             opacity: reducedMotion ? 0 : 0.25,
                             background:
                               'radial-gradient(circle 250px at 50% 50%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.18) 42%, rgba(255,255,255,0) 76%)',
@@ -972,7 +983,7 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                               <span>{ID_CARD_CONFIG.roleLine2}</span>
                               <span
                                 aria-hidden="true"
-                                className="inline-block h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full bg-[#B9E800] ring-2 ring-[#111116]/15"
+                                className="inline-block h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full bg-[#A855F7] ring-2 ring-violet-300/60"
                               />
                             </span>
                           </div>
@@ -1038,8 +1049,11 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                                 delay: reducedMotion ? 0 : 0.56,
                                 ease: [0.23, 1, 0.32, 1],
                               }}
-                              className="absolute left-0 right-0 bottom-0.5 sm:bottom-1 h-2 sm:h-2.5 origin-left"
-                              style={{ backgroundColor: ID_CARD_CONFIG.colors.accentLime }}
+                              className="absolute left-0 right-0 bottom-0.5 sm:bottom-1 h-2 sm:h-2.5 origin-left rounded-full"
+                              style={{
+                                background:
+                                  'linear-gradient(90deg, #E9D5FF 0%, #C084FC 55%, #A855F7 100%)',
+                              }}
                             />
                             <h2 className="relative z-10 text-[18px] sm:text-[24px] font-black tracking-tight leading-none">
                               {ID_CARD_CONFIG.name}
@@ -1121,9 +1135,9 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                           ref={holoBackRef}
                           className="absolute -inset-[28%] transition-opacity duration-300 will-change-transform"
                           style={{
-                            opacity: reducedMotion ? 0 : 0.08,
+                            opacity: reducedMotion ? 0 : 0.1,
                             background:
-                              'linear-gradient(128deg, rgba(168,85,247,0) 15%, rgba(212,255,0,0.22) 36%, rgba(192,132,252,0.28) 52%, rgba(56,189,248,0.2) 68%, rgba(255,255,255,0) 85%)',
+                              'linear-gradient(128deg, rgba(168,85,247,0) 15%, rgba(233,213,255,0.22) 36%, rgba(192,132,252,0.32) 54%, rgba(147,51,234,0.22) 70%, rgba(255,255,255,0) 85%)',
                             mixBlendMode: 'screen',
                           }}
                         />
@@ -1133,7 +1147,7 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                           style={{
                             opacity: reducedMotion ? 0 : 0.24,
                             background:
-                              'radial-gradient(circle 250px at 50% 50%, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.12) 42%, rgba(255,255,255,0) 76%)',
+                              'radial-gradient(circle 250px at 50% 50%, rgba(255,255,255,0.42) 0%, rgba(192,132,252,0.14) 42%, rgba(255,255,255,0) 76%)',
                             mixBlendMode: 'soft-light',
                           }}
                         />
@@ -1143,14 +1157,14 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                         <div>
                           <div className="flex items-center justify-between gap-2 text-[10px] sm:text-xs font-semibold tracking-[0.16em] text-violet-200 uppercase">
                             <span>CREATOR PASS</span>
-                            <span className="tabular-nums text-[#D4FF00]">
+                            <span className="tabular-nums text-violet-300">
                               {ID_CARD_CONFIG.badgeId}
                             </span>
                           </div>
                           <h4 className="mt-2 text-xl sm:text-2xl font-black tracking-tight text-white">
                             {ID_CARD_CONFIG.name}
                           </h4>
-                          <p className="mt-1 text-xs sm:text-sm text-violet-200">
+                          <p className="mt-1 text-xs sm:text-sm text-zinc-300">
                             {ID_CARD_CONFIG.subtitle} · Krismatics × Clipzo Studio
                           </p>
                         </div>
@@ -1163,10 +1177,10 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                             tabIndex={isFlipped ? 0 : -1}
                             onClick={(e) => e.stopPropagation()}
                             onPointerDown={(e) => e.stopPropagation()}
-                            className="flex items-center justify-between rounded-2xl border border-white/15 bg-white/[0.06] px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:border-[#D4FF00] hover:bg-white/10"
+                            className="flex items-center justify-between rounded-2xl border border-white/15 bg-white/[0.06] px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:border-violet-400/70 hover:bg-violet-500/15"
                           >
                             <span className="inline-flex items-center gap-2">
-                              <Instagram className="h-4 w-4 text-[#D4FF00]" aria-hidden="true" />
+                              <Instagram className="h-4 w-4 text-violet-300" aria-hidden="true" />
                               <span>{ID_CARD_CONFIG.instagramHandle}</span>
                             </span>
                             <ArrowRight className="h-4 w-4 text-violet-300" aria-hidden="true" />
@@ -1179,19 +1193,19 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                             tabIndex={isFlipped ? 0 : -1}
                             onClick={(e) => e.stopPropagation()}
                             onPointerDown={(e) => e.stopPropagation()}
-                            className="flex items-center justify-between rounded-2xl border border-white/15 bg-white/[0.06] px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:border-[#D4FF00] hover:bg-white/10"
+                            className="flex items-center justify-between rounded-2xl border border-white/15 bg-white/[0.06] px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:border-violet-400/70 hover:bg-violet-500/15"
                           >
                             <span className="inline-flex items-center gap-2">
-                              <MessageCircle className="h-4 w-4 text-[#D4FF00]" aria-hidden="true" />
+                              <MessageCircle className="h-4 w-4 text-violet-300" aria-hidden="true" />
                               <span>{ID_CARD_CONFIG.whatsappLabel}</span>
                             </span>
                             <ArrowRight className="h-4 w-4 text-violet-300" aria-hidden="true" />
                           </a>
                         </div>
 
-                        <div className="pt-2 border-t border-white/15 flex items-center justify-between text-[11px] sm:text-xs text-violet-200">
+                        <div className="pt-2 border-t border-white/15 flex items-center justify-between text-[11px] sm:text-xs text-zinc-300">
                           <span>Click card to flip back</span>
-                          <span className="font-bold text-[#D4FF00]">
+                          <span className="font-semibold text-violet-300">
                             {ID_CARD_CONFIG.statusPrimary} {ID_CARD_CONFIG.statusSecondary}
                           </span>
                         </div>
@@ -1203,10 +1217,11 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
             </div>
           </div>
 
-          <p className="mt-1 text-xs font-medium text-violet-200/75 text-center">
+          <p className="relative z-10 mt-2 text-xs font-medium text-zinc-300/85 text-center">
             Drag to swing · Click or press Enter to flip
           </p>
         </div>
+      </div>
       </div>
     </section>
   );

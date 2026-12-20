@@ -182,4 +182,3 @@ test('initial drop state starts elevated and settles smoothly, and touch vertica
   assert.equal(classifyCardPointerGesture(2, 24, 'mouse'), 'drag');
 });
 
-

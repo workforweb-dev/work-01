@@ -211,7 +211,7 @@ export function resolveLanyardDeviceConfig(
       allowDrag: false,
       allowHoverTilt: false,
       allowIdleSway: false,
-      baseStrapLength: viewportWidth < 640 ? 96 : 86,
+      baseStrapLength: viewportWidth < 640 ? 64 : 82,
       swingScale: 0,
     };
   }
@@ -220,8 +220,8 @@ export function resolveLanyardDeviceConfig(
       allowDrag: true,
       allowHoverTilt: false,
       allowIdleSway: true,
-      baseStrapLength: 72,
-      swingScale: 0.78,
+      baseStrapLength: 62,
+      swingScale: 0.72,
     };
   }
   if (viewportWidth < 1024) {
@@ -229,15 +229,15 @@ export function resolveLanyardDeviceConfig(
       allowDrag: true,
       allowHoverTilt: true,
       allowIdleSway: true,
-      baseStrapLength: 82,
-      swingScale: 0.9,
+      baseStrapLength: 78,
+      swingScale: 0.88,
     };
   }
   return {
     allowDrag: true,
     allowHoverTilt: true,
     allowIdleSway: true,
-    baseStrapLength: 86,
+    baseStrapLength: 82,
     swingScale: 1,
   };
 }
@@ -257,18 +257,18 @@ export function createInitialLanyardState(settled = false): LanyardPhysicsState 
       yawVel: 0,
     };
   }
-  // Elevated entrance pose so the badge drops visibly from above onto the lanyard & swings until settled
+  // Restrained entrance pose so the badge drops smoothly from above & settles cleanly
   return {
-    strapAngle: -0.21,
-    strapAngularVel: 0.58,
-    dropOffset: -118,
-    dropVel: 145,
-    cardRelativeAngle: 0.13,
-    cardRelativeVel: -0.34,
-    pitchX: 15,
-    pitchVel: -22,
-    yawY: -8.5,
-    yawVel: 16,
+    strapAngle: -0.18,
+    strapAngularVel: 0.48,
+    dropOffset: -96,
+    dropVel: 130,
+    cardRelativeAngle: 0.1,
+    cardRelativeVel: -0.26,
+    pitchX: 11,
+    pitchVel: -18,
+    yawY: -6.5,
+    yawVel: 12,
   };
 }
 
@@ -285,13 +285,11 @@ export function computeLanyardKinematics(params: {
 }): LanyardKinematicsResult {
   const { strapAngleRad, dropOffsetPx, cardRelativeAngleRad, baseStrapLength } = params;
   const safeBaseLen = Math.max(48, baseStrapLength);
-  // Subtle physical tautness along the strap axis (supports elevated drop-in & elastic stretch)
-  const effectiveStrapLength = clamp(safeBaseLen + dropOffsetPx, 10, safeBaseLen + 74);
-  const stretchRatio = clamp(dropOffsetPx / 70, 0, 1);
-  const strapStretchScaleY = Number((1 + stretchRatio * 0.11).toFixed(4));
-  const strapStretchScaleX = Number((1 - stretchRatio * 0.045).toFixed(4));
+  const effectiveStrapLength = clamp(safeBaseLen + dropOffsetPx, 10, safeBaseLen + 56);
+  const stretchRatio = clamp(dropOffsetPx / 64, 0, 1);
+  const strapStretchScaleY = Number((1 + stretchRatio * 0.095).toFixed(4));
+  const strapStretchScaleX = Number((1 - stretchRatio * 0.04).toFixed(4));
 
-  // Positive strapAngleRad swings card right (+x), which corresponds to negative CSS rotateZ
   const strapDeg = (strapAngleRad * 180) / Math.PI;
   const cardRelDeg = (cardRelativeAngleRad * 180) / Math.PI;
 
@@ -300,14 +298,14 @@ export function computeLanyardKinematics(params: {
     effectiveStrapLength: Number(effectiveStrapLength.toFixed(2)),
     strapStretchScaleY,
     strapStretchScaleX,
-    hookOffsetDeg: Number((-cardRelDeg * 0.42).toFixed(3)),
+    hookOffsetDeg: Number((-cardRelDeg * 0.4).toFixed(3)),
     cardLocalRotateZDeg: Number((-cardRelDeg).toFixed(3)),
   };
 }
 
 /**
  * Advances the coupled physical lanyard + badge pendulum simulation by dtSeconds.
- * Uses symplectic Euler sub-stepping for unconditional stability across 60Hz/120Hz displays.
+ * Uses symplectic Euler sub-stepping with bounded swing angles and firmer spring damping.
  */
 export function stepLanyardSimulation(
   current: LanyardPhysicsState,
@@ -322,6 +320,8 @@ export function stepLanyardSimulation(
   const substeps = 2;
   const h = safeDt / substeps;
   const len = Math.max(48, input.baseStrapLength);
+  const maxAngle = 0.68;
+  const maxTilt = 14;
 
   let {
     strapAngle,
@@ -340,81 +340,82 @@ export function stepLanyardSimulation(
     const t = input.timeSec + step * h;
 
     if (input.isDragging) {
-      // Inverse kinematics from pointer displacement around the top anchor
-      const clampedDragX = clamp(input.dragX, -220, 220);
-      const clampedDragY = clamp(input.dragY, -42, 84);
+      const clampedDragX = clamp(input.dragX, -180, 180);
+      const clampedDragY = clamp(input.dragY, -34, 68);
       const vx = clampedDragX;
       const vy = len + clampedDragY;
-      const targetAngle = clamp(Math.atan2(vx, Math.max(40, vy)), -0.78, 0.78);
+      const targetAngle = clamp(Math.atan2(vx, Math.max(44, vy)), -maxAngle, maxAngle);
       const radialLen = Math.hypot(vx, vy);
-      // Soft elastic compliance when pulling downwards/sideways
-      const targetDrop = clamp((radialLen - len) * 0.42 + clampedDragY * 0.16, -24, 54);
+      const targetDrop = clamp((radialLen - len) * 0.36 + clampedDragY * 0.14, -20, 44);
 
-      const angleAccel = (targetAngle - strapAngle) * 195 - strapAngularVel * 22;
+      const angleAccel = (targetAngle - strapAngle) * 180 - strapAngularVel * 24;
       strapAngularVel += angleAccel * h;
-      strapAngle += strapAngularVel * h;
+      strapAngle = clamp(strapAngle + strapAngularVel * h, -maxAngle, maxAngle);
 
-      const dropAccel = (targetDrop - dropOffset) * 210 - dropVel * 24;
+      const dropAccel = (targetDrop - dropOffset) * 195 - dropVel * 26;
       dropVel += dropAccel * h;
-      dropOffset += dropVel * h;
+      dropOffset = clamp(dropOffset + dropVel * h, -110, 52);
 
-      // Card trails slightly opposite to sideways velocity & tilts gently in 3D
-      const targetRelCard = clamp(-strapAngularVel * 0.085 + (clampedDragX / 220) * 0.08, -0.3, 0.3);
-      const relAccel = (targetRelCard - cardRelativeAngle) * 145 - cardRelativeVel * 17;
+      const targetRelCard = clamp(
+        -strapAngularVel * 0.075 + (clampedDragX / 180) * 0.07,
+        -0.22,
+        0.22
+      );
+      const relAccel = (targetRelCard - cardRelativeAngle) * 140 - cardRelativeVel * 19;
       cardRelativeVel += relAccel * h;
-      cardRelativeAngle += cardRelativeVel * h;
+      cardRelativeAngle = clamp(cardRelativeAngle + cardRelativeVel * h, -0.26, 0.26);
 
-      const targetPitch = clamp((-clampedDragY / 84) * 9.5 + dropVel * 0.018, -12, 12);
-      const targetYaw = clamp((clampedDragX / 220) * 13 + strapAngularVel * 2.2, -15, 15);
-      pitchVel += ((targetPitch - pitchX) * 150 - pitchVel * 18) * h;
-      pitchX += pitchVel * h;
-      yawVel += ((targetYaw - yawY) * 150 - yawVel * 18) * h;
-      yawY += yawVel * h;
+      const targetPitch = clamp((-clampedDragY / 68) * (maxTilt * 0.65) + dropVel * 0.015, -maxTilt, maxTilt);
+      const targetYaw = clamp((clampedDragX / 180) * maxTilt + strapAngularVel * 1.8, -maxTilt, maxTilt);
+      pitchVel += ((targetPitch - pitchX) * 140 - pitchVel * 20) * h;
+      pitchX = clamp(pitchX + pitchVel * h, -maxTilt, maxTilt);
+      yawVel += ((targetYaw - yawY) * 140 - yawVel * 20) * h;
+      yawY = clamp(yawY + yawVel * h, -maxTilt, maxTilt);
     } else {
-      // Gentle continuous ambient air sway target (very subtle, zero harsh bouncing)
       const idleScale = input.swingScale;
       const idleTargetAngle =
-        (0.017 * Math.sin(t * 1.05) + 0.006 * Math.sin(t * 1.85)) * idleScale;
+        (0.014 * Math.sin(t * 1.02) + 0.005 * Math.sin(t * 1.72)) * idleScale;
       const hoverNudgeAngle = input.isHovered
-        ? clamp(input.hoverNormX * 0.042 * idleScale, -0.055, 0.055)
+        ? clamp(input.hoverNormX * 0.036 * idleScale, -0.048, 0.048)
         : 0;
       const eqAngle = idleTargetAngle + hoverNudgeAngle;
 
-      // Pendulum gravity restoring force (g / L) + light damping for smooth settling
-      const gravityRestoring = -18.5 * Math.sin(strapAngle - eqAngle) * (120 / len);
-      const strapDamping = -(input.isHovered ? 3.1 : 2.35) * strapAngularVel;
+      // Bounded pendulum restoring torque with smooth spring damping for gentle snap-back
+      const gravityRestoring = -19.5 * Math.sin(strapAngle - eqAngle) * (120 / len);
+      const strapDamping = -(input.isHovered ? 3.8 : 3.05) * strapAngularVel;
       const strapAccel = gravityRestoring + strapDamping;
       strapAngularVel += strapAccel * h;
-      strapAngle = clamp(strapAngle + strapAngularVel * h, -0.85, 0.85);
+      strapAngle += strapAngularVel * h;
+      if (Math.abs(strapAngle) >= maxAngle) {
+        strapAngle = clamp(strapAngle, -maxAngle, maxAngle);
+        strapAngularVel *= -0.35;
+      }
 
-      // Vertical spring-damper (subtle gravity settle + tiny breathing float)
-      const idleDrop = 1.6 * Math.sin(t * 1.32 + 0.4) * idleScale;
-      const dropAccel = (idleDrop - dropOffset) * 76 - dropVel * 10.5;
+      const idleDrop = 1.2 * Math.sin(t * 1.28 + 0.4) * idleScale;
+      const dropAccel = (idleDrop - dropOffset) * 86 - dropVel * 12.6;
       dropVel += dropAccel * h;
-      dropOffset = clamp(dropOffset + dropVel * h, -140, 72);
+      dropOffset = clamp(dropOffset + dropVel * h, -120, 56);
 
-      // Coupled secondary double-pendulum hinge on the card at the metallic connector
       const cardAccel =
-        -42 * cardRelativeAngle - 5.2 * cardRelativeVel - 0.36 * strapAccel;
+        -46 * cardRelativeAngle - 6.8 * cardRelativeVel - 0.3 * strapAccel;
       cardRelativeVel += cardAccel * h;
-      cardRelativeAngle = clamp(cardRelativeAngle + cardRelativeVel * h, -0.38, 0.38);
+      cardRelativeAngle = clamp(cardRelativeAngle + cardRelativeVel * h, -0.28, 0.28);
 
-      // Subtle 3D pitch & yaw coupled to hover & swing momentum
-      const idlePitch = 1.15 * Math.sin(t * 0.9 + 0.7) * idleScale;
-      const hoverPitch = input.isHovered ? -input.hoverNormY * 8.5 * idleScale : 0;
-      const targetPitch = idlePitch + hoverPitch + clamp(dropVel * 0.025, -4, 4);
+      const idlePitch = 0.9 * Math.sin(t * 0.9 + 0.7) * idleScale;
+      const hoverPitch = input.isHovered ? -input.hoverNormY * 7.5 * idleScale : 0;
+      const targetPitch = clamp(idlePitch + hoverPitch + clamp(dropVel * 0.02, -3.5, 3.5), -maxTilt, maxTilt);
 
-      const hoverYaw = input.isHovered ? input.hoverNormX * 9.5 * idleScale : 0;
-      const swingTwistYaw = clamp(strapAngularVel * 3.8 + cardRelativeVel * 2.4, -7, 7);
-      const targetYaw = hoverYaw + swingTwistYaw;
+      const hoverYaw = input.isHovered ? input.hoverNormX * 8.5 * idleScale : 0;
+      const swingTwistYaw = clamp(strapAngularVel * 3.1 + cardRelativeVel * 1.8, -5.5, 5.5);
+      const targetYaw = clamp(hoverYaw + swingTwistYaw, -maxTilt, maxTilt);
 
-      const pitchStiff = input.isHovered ? 120 : 58;
-      const pitchDamp = input.isHovered ? 15.5 : 8.8;
+      const pitchStiff = input.isHovered ? 115 : 62;
+      const pitchDamp = input.isHovered ? 16.5 : 10.2;
       pitchVel += ((targetPitch - pitchX) * pitchStiff - pitchVel * pitchDamp) * h;
-      pitchX = clamp(pitchX + pitchVel * h, -16, 16);
+      pitchX = clamp(pitchX + pitchVel * h, -maxTilt, maxTilt);
 
       yawVel += ((targetYaw - yawY) * pitchStiff - yawVel * pitchDamp) * h;
-      yawY = clamp(yawY + yawVel * h, -18, 18);
+      yawY = clamp(yawY + yawVel * h, -maxTilt, maxTilt);
     }
   }
 
@@ -431,4 +432,3 @@ export function stepLanyardSimulation(
     yawVel,
   };
 }
-

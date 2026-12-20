@@ -968,3 +968,28 @@ html.perf-lite .silver-chrome-glow {
     background-position: 0% 0%;
   }
 }
+
+/* Initial Loading Intro Screen Rules & Failsafe */
+html[data-intro="done"] [data-intro-overlay] {
+  display: none !important;
+}
+
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .clipzo-app-shell [data-intro-overlay],
+  .clipzo-app-shell [data-intro-overlay] * {
+    cursor: pointer !important;
+  }
+}
+
+@keyframes intro-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+.intro-failsafe {
+  animation: intro-failsafe 0.4s ease 8s forwards;
+}
+

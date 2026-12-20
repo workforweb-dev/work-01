@@ -666,13 +666,13 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
       id="id-card-showcase"
       data-testid="final-id-card-section"
       aria-labelledby="final-id-cta-heading"
-      className="relative z-10 py-14 pb-24 sm:py-20 px-4 sm:px-6 lg:px-8 scroll-mt-24"
+      className="relative z-10 pt-24 pb-28 sm:pt-28 sm:pb-24 px-4 sm:px-6 lg:px-8 scroll-mt-24 overflow-visible"
       style={{ background: ID_CARD_CONFIG.colors.sectionBackground }}
     >
-      {/* Unified Rounded Glass Boundary — blends seamlessly with the live purple wallpaper above and footer below */}
-      <div className="glass-panel relative mx-auto max-w-6xl overflow-hidden rounded-[32px] sm:rounded-[40px] px-5 pt-6 pb-10 sm:px-10 sm:pt-8 sm:pb-12 lg:px-14 bg-[#0B0718]/55 border border-white/15">
+      {/* Unified Rounded Glass Boundary — ambient layer stays clipped while floating card & starbursts stay fully visible */}
+      <div className="glass-panel relative mx-auto max-w-6xl overflow-visible rounded-[32px] sm:rounded-[40px] px-5 pt-6 pb-10 sm:px-10 sm:pt-8 sm:pb-12 lg:px-14 bg-[#0B0718]/55 border border-white/15">
         {/* Soft Ambient Background Graphics & Clipped Theme Ribbons */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
           <div
             className="absolute top-1/2 left-1/2 lg:left-[70%] -translate-x-1/2 -translate-y-1/2 h-[480px] w-[480px] sm:h-[680px] sm:w-[680px] rounded-full"
             style={{ background: ID_CARD_CONFIG.colors.spotlight }}
@@ -785,7 +785,7 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
           </motion.div>
 
           {/* Interactive Lanyard ID Card Column */}
-          <div className="order-1 lg:order-2 lg:col-span-6 flex flex-col items-center">
+          <div className="order-1 lg:order-2 lg:col-span-6 relative z-20 flex flex-col items-center">
             <div
               ref={stageRef}
               data-testid="id-card-interactive-stage"
@@ -794,7 +794,7 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
               onPointerMove={handleStagePointerMove}
               onPointerEnter={handleStagePointerEnter}
               onPointerLeave={handleStagePointerLeave}
-              className="relative w-full max-w-[440px] flex flex-col items-center select-none pt-1 pb-4"
+              className="relative w-full max-w-[440px] flex flex-col items-center select-none pt-1 pb-4 overflow-visible"
               style={{
                 perspective: '1500px',
                 minHeight: `${stageReservedHeight}px`,
@@ -803,7 +803,7 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
               {/* Top Center Anchor Grommet */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none relative z-30 h-2.5 w-16 sm:w-20 rounded-full bg-[#120A26] border border-violet-200/30 shadow-[inset_0_2px_4px_rgba(0,0,0,0.85),0_4px_14px_rgba(168,85,247,0.28)]"
+                className="pointer-events-none relative z-30 h-2.5 w-[72px] sm:w-[92px] rounded-full bg-[#120A26] border border-violet-200/30 shadow-[inset_0_2px_4px_rgba(0,0,0,0.85),0_4px_14px_rgba(168,85,247,0.28)]"
               />
 
               {/* Decorative Violet Starbursts — positioned cleanly behind the card */}
@@ -829,18 +829,20 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                 <StarburstShape className="h-11 w-11 sm:h-14 sm:w-14 drop-shadow-[0_8px_20px_rgba(168,85,247,0.32)]" />
               </motion.div>
 
-              {/* Coupled Pendulum Assembly */}
+              {/* Non-rotating horizontal grommet mask keeps the swinging strap tucked cleanly inside the top slot */}
               <div
-                ref={strapPivotRef}
-                data-testid="id-card-strap-pivot"
-                className="absolute top-1 left-1/2 origin-top will-change-transform"
-                style={{ transform: 'translate3d(-50%, 0, 0)', transformStyle: 'preserve-3d' }}
+                className="pointer-events-none absolute inset-x-0 top-[9px] z-20"
+                style={{ clipPath: 'inset(0px -600px -1200px -600px)' }}
               >
-                {/* Woven Violet Lanyard Strap */}
+                {/* Coupled Pendulum Assembly */}
                 <div
-                  className="pointer-events-none relative z-10"
-                  style={{ clipPath: 'inset(0px -32px -240px -32px)' }}
+                  ref={strapPivotRef}
+                  data-testid="id-card-strap-pivot"
+                  className="pointer-events-none absolute top-0 left-1/2 origin-top will-change-transform"
+                  style={{ transform: 'translate3d(-50%, 0, 0)', transformStyle: 'preserve-3d' }}
                 >
+                  {/* Woven Violet Lanyard Strap */}
+                  <div className="pointer-events-none relative z-10">
                   <div
                     ref={strapFabricRef}
                     data-testid="id-card-strap"
@@ -893,7 +895,7 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                     onDragStart={(e) => e.preventDefault()}
                     onPointerDown={handleCardPointerDown}
                     onKeyDown={handleCardKeyDown}
-                    className="relative z-10 will-change-transform touch-pan-y cursor-grab active:cursor-grabbing rounded-[24px] sm:rounded-[28px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-400 focus-visible:ring-offset-4 focus-visible:ring-offset-[#0E081D]"
+                    className="pointer-events-auto relative z-10 will-change-transform touch-pan-y cursor-grab active:cursor-grabbing rounded-[24px] sm:rounded-[28px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-400 focus-visible:ring-offset-4 focus-visible:ring-offset-[#0E081D]"
                     style={{
                       marginTop: `${isCompact ? -20 : -26}px`,
                       transformOrigin: `50% ${slotCenterFromCardTop}px`,
@@ -1214,14 +1216,15 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                   </motion.div>
                 </div>
               </div>
+              </div>
+              </div>
             </div>
-          </div>
 
-          <p className="relative z-10 mt-2 text-xs font-medium text-zinc-300/85 text-center">
-            Drag to swing · Click or press Enter to flip
-          </p>
+            <p className="relative z-10 mt-2 text-xs font-medium text-zinc-300/85 text-center">
+              Drag to swing · Click or press Enter to flip
+            </p>
+          </div>
         </div>
-      </div>
       </div>
     </section>
   );

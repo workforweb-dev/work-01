@@ -1,15 +1,18 @@
-import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import React, { Component, ReactNode, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { ArrowLeft } from 'lucide-react';
 import { CustomCursor } from './components/CustomCursor';
 import { HeroSection } from './components/HeroSection';
+import { IntroOverlay } from './components/IntroOverlay';
 import { LiveNeonWallpaper } from './components/LiveNeonWallpaper';
 import { Navigation, AppRoute } from './components/Navigation';
 import { ParallaxStorySection } from './components/ParallaxStorySection';
 import { SplitHeading } from './components/SplitHeading';
 import { StatsSection } from './components/StatsSection';
+import { TeamFeaturesSection } from './components/TeamFeaturesSection';
 import { ReelItem } from './data/reels';
 import { readBrowserDeviceProfile } from './utils/devicePerformance';
+import { lazyWithRetry } from './utils/lazyWithRetry';
 import { MOTION_EASING } from './utils/motionSystem';
 import {
   resolveActiveSection,
@@ -18,48 +21,81 @@ import {
   smoothScrollToElement,
 } from './utils/portfolio';
 
-const ReelShowcaseSection = lazy(() =>
+const ReelShowcaseSection = lazyWithRetry(() =>
   import('./components/ReelShowcaseSection').then((m) => ({ default: m.ReelShowcaseSection }))
 );
-const TeamFeaturesSection = lazy(() =>
-  import('./components/TeamFeaturesSection').then((m) => ({ default: m.TeamFeaturesSection }))
-);
-const InfiniteFlowGallery = lazy(() =>
+const InfiniteFlowGallery = lazyWithRetry(() =>
   import('./components/InfiniteFlowGallery').then((m) => ({ default: m.InfiniteFlowGallery }))
 );
-const AboutVisionSection = lazy(() =>
+const AboutVisionSection = lazyWithRetry(() =>
   import('./components/AboutVisionSection').then((m) => ({ default: m.AboutVisionSection }))
 );
-const DesignTickersSection = lazy(() =>
+const DesignTickersSection = lazyWithRetry(() =>
   import('./components/DesignTickersSection').then((m) => ({ default: m.DesignTickersSection }))
 );
-const FinalIDCardSection = lazy(() =>
+const FinalIDCardSection = lazyWithRetry(() =>
   import('./components/FinalIDCardSection').then((m) => ({ default: m.FinalIDCardSection }))
 );
-const ContactFooterSection = lazy(() =>
+const ContactFooterSection = lazyWithRetry(() =>
   import('./components/ContactFooterSection').then((m) => ({ default: m.ContactFooterSection }))
 );
 
-const StudioDashboardSection = lazy(() =>
+const StudioDashboardSection = lazyWithRetry(() =>
   import('./components/StudioDashboardSection').then((m) => ({
     default: m.StudioDashboardSection,
   }))
 );
-const TiltShowcaseSection = lazy(() =>
+const TiltShowcaseSection = lazyWithRetry(() =>
   import('./components/TiltShowcaseSection').then((m) => ({ default: m.TiltShowcaseSection }))
 );
-const ProjectChoreographySection = lazy(() =>
+const ProjectChoreographySection = lazyWithRetry(() =>
   import('./components/ProjectChoreographySection').then((m) => ({
     default: m.ProjectChoreographySection,
   }))
 );
 
-const ReelLightboxModal = lazy(() =>
+const ReelLightboxModal = lazyWithRetry(() =>
   import('./components/ReelLightboxModal').then((m) => ({ default: m.ReelLightboxModal }))
 );
-const BookingModal = lazy(() =>
+const BookingModal = lazyWithRetry(() =>
   import('./components/BookingModal').then((m) => ({ default: m.BookingModal }))
 );
+
+interface SectionErrorBoundaryProps {
+  children: ReactNode;
+}
+
+interface SectionErrorBoundaryState {
+  hasError: boolean;
+}
+
+class SectionErrorBoundary extends Component<
+  SectionErrorBoundaryProps,
+  SectionErrorBoundaryState
+> {
+  state: SectionErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): SectionErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="py-16 px-4 text-center">
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="glass-btn-subtle inline-flex items-center rounded-full px-5 py-2.5 text-sm font-medium text-white hover:bg-white/[0.16] cursor-pointer"
+          >
+            Reload section
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 const TRACKED_SECTIONS: SectionId[] = ['top', 'portfolio', 'vision', 'contact'];
 
@@ -194,6 +230,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="clipzo-app-shell relative min-h-screen min-h-dvh bg-transparent text-white overflow-x-clip">
+        <IntroOverlay />
         <CustomCursor />
         <LiveNeonWallpaper />
 
@@ -250,9 +287,9 @@ export default function App() {
                   <ReelShowcaseSection onSelectReel={(reel) => setSelectedReel(reel)} />
                 </Suspense>
 
-                <Suspense fallback={<div className="min-h-[680px] py-14 sm:py-20" />}>
+                <SectionErrorBoundary>
                   <TeamFeaturesSection />
-                </Suspense>
+                </SectionErrorBoundary>
 
                 <Suspense fallback={<div className="min-h-[680px] py-16 sm:py-24" />}>
                   <InfiniteFlowGallery />

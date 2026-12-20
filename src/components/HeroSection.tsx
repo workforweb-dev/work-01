@@ -230,7 +230,7 @@ export function HeroSection({ onCheckPortfolio }: HeroSectionProps) {
     <section
       id="top"
       data-section="top"
-      className="relative pt-20 sm:pt-28 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden"
+      className="relative pt-[calc(5.25rem+env(safe-area-inset-top))] sm:pt-[calc(7.25rem+env(safe-area-inset-top))] pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 overflow-visible"
     >
       {/* Main Hero Frosted Glass Container (45px blur, 44px corners) */}
       <div

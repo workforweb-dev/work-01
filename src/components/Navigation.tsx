@@ -145,9 +145,10 @@ export function Navigation({
     <>
       {/* A. Mobile Top Branding Capsule + Morphing Menu Trigger (< 640px) */}
       <div
-        className={`fixed top-3 left-0 right-0 z-50 flex items-center justify-center px-3 min-[360px]:px-4 sm:hidden pointer-events-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          showTopChrome ? 'translate-y-0' : '-translate-y-24'
+        className={`fixed left-0 right-0 z-50 flex items-center justify-center px-3 min-[360px]:px-4 sm:hidden pointer-events-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          showTopChrome ? 'translate-y-0' : '-translate-y-[calc(100%+2rem)]'
         }`}
+        style={{ top: 'max(0.75rem, env(safe-area-inset-top))' }}
       >
         <a
           href="#top"
@@ -183,9 +184,10 @@ export function Navigation({
       {/* B. Tablet & Desktop Frosted Glass Capsule Navbar (>= 640px) — 35px blur */}
       <header
         data-testid="desktop-navbar"
-        className={`fixed top-4 left-0 right-0 z-50 hidden sm:flex justify-center px-4 pointer-events-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          showTopChrome ? 'translate-y-0' : '-translate-y-28'
+        className={`fixed left-0 right-0 z-50 hidden sm:flex justify-center px-4 pointer-events-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          showTopChrome ? 'translate-y-0' : '-translate-y-[calc(100%+2.5rem)]'
         }`}
+        style={{ top: 'max(1.25rem, env(safe-area-inset-top))' }}
       >
         <div className="pointer-events-auto relative w-full max-w-5xl">
           <nav

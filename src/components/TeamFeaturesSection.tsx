@@ -20,7 +20,6 @@ interface TeamMember {
 }
 
 interface FeatureItem {
-  number: string;
   title: string;
   description: string;
   Icon: LucideIcon;
@@ -43,49 +42,41 @@ const TEAM_MEMBERS: TeamMember[] = [
 
 const STUDIO_FEATURES: FeatureItem[] = [
   {
-    number: '01.',
     title: 'Creative Direction',
     description: 'Ideas that tell your story.',
     Icon: Compass,
   },
   {
-    number: '02.',
     title: 'Instant Execution',
     description: 'From idea to edit, without delay.',
     Icon: Zap,
   },
   {
-    number: '03.',
     title: 'Original Work',
     description: '100% unique and branded edits.',
     Icon: Feather,
   },
   {
-    number: '04.',
     title: 'Custom Pricing',
     description: 'Flexible plans that fit your needs.',
     Icon: BadgeIndianRupee,
   },
   {
-    number: '05.',
     title: 'Complete Ownership',
     description: 'Full rights, always yours.',
     Icon: ShieldCheck,
   },
   {
-    number: '06.',
     title: 'Direct Communication',
     description: 'Quick, clear and hassle-free.',
     Icon: MessagesSquare,
   },
   {
-    number: '07.',
     title: 'Client Satisfaction',
     description: 'Your vision, our priority.',
     Icon: Award,
   },
   {
-    number: '08.',
     title: 'Same Day Delivery',
     description: 'High-quality edits, right on time.',
     Icon: Clock,
@@ -161,36 +152,17 @@ export function TeamFeaturesSection() {
         </div>
 
         {/* Why Choose Us — 8 Feature Cards */}
-        <div className="mt-14 sm:mt-16">
-          <div className="relative text-center max-w-2xl mx-auto mb-8 sm:mb-10 py-2">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-x-10 -inset-y-4 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(4,3,10,0.72)_0%,rgba(4,3,10,0.35)_52%,transparent_80%)]"
-            />
-            <p className="text-xs font-medium tracking-[0.22em] text-violet-200 uppercase mb-2 drop-shadow-[0_1px_8px_rgba(0,0,0,0.85)]">
-              Why Choose Us
-            </p>
-            <SplitHeading
-              as="h3"
-              className="text-2xl sm:text-3xl font-semibold tracking-tight text-white text-balance drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]"
-            >
-              Crafted for Speed, Clarity &amp;{' '}
-              <span className="clipzo-violet-gradient-text font-serif italic font-semibold">
-                Original Impact
-              </span>
-            </SplitHeading>
-          </div>
-
+        <div className="mt-8 sm:mt-10">
           <div
             data-testid="why-choose-us-grid"
             className="grid grid-cols-2 gap-2.5 sm:gap-5"
           >
-            {STUDIO_FEATURES.map(({ number, title, description, Icon }) => (
+            {STUDIO_FEATURES.map(({ title, description, Icon }) => (
               <div
                 key={title}
                 className="h-full group relative overflow-hidden rounded-2xl border border-violet-400/20 bg-[#0b0914]/76 backdrop-blur-xl p-3.5 sm:p-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-5 transition-all duration-300 ease-out hover:-translate-y-1 hover:border-violet-300/45 hover:bg-[#120e22]/85 hover:shadow-[0_18px_42px_-16px_rgba(168,85,247,0.3)]"
               >
-                <div className="flex items-center justify-between w-full sm:w-auto shrink-0">
+                <div className="flex items-center w-full sm:w-auto shrink-0">
                   <div className="flex h-9 w-9 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl border border-violet-400/25 bg-violet-500/12 text-violet-200 shadow-[0_0_20px_-4px_rgba(168,85,247,0.35)] transition-all duration-300 ease-out group-hover:scale-105 group-hover:border-violet-300/50 group-hover:bg-violet-500/20 group-hover:shadow-[0_0_28px_-2px_rgba(168,85,247,0.55)]">
                     <Icon
                       className="h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-300 ease-out group-hover:scale-110 group-hover:-rotate-3"
@@ -198,21 +170,12 @@ export function TeamFeaturesSection() {
                       aria-hidden="true"
                     />
                   </div>
-
-                  <span className="sm:hidden text-[11px] font-mono tabular-nums tracking-wider text-violet-300/75">
-                    {number}
-                  </span>
                 </div>
 
                 <div className="min-w-0 flex-1 flex flex-col justify-center">
-                  <div className="flex items-baseline gap-2">
-                    <span className="hidden sm:inline text-xs font-mono tabular-nums text-violet-300/75 shrink-0">
-                      {number}
-                    </span>
-                    <h4 className="text-[14px] sm:text-xl font-semibold tracking-tight text-white leading-[1.25]">
-                      {title}
-                    </h4>
-                  </div>
+                  <h4 className="text-[14px] sm:text-xl font-semibold tracking-tight text-white leading-[1.25]">
+                    {title}
+                  </h4>
                   <p className="mt-1 sm:mt-1.5 text-xs sm:text-[15px] text-zinc-300/90 leading-snug sm:leading-relaxed">
                     {description}
                   </p>

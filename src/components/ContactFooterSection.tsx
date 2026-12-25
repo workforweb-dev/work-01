@@ -26,8 +26,8 @@ export function ContactPanel() {
       {/* Full-width 1920x643 CLIPZO Studio Contact Banner */}
       <ClipzoContactBanner />
 
-      {/* 4-Card Frosted Glass Action Row: Equal-width, single-row on both mobile and desktop */}
-      <div className="grid grid-cols-4 gap-2 sm:gap-4" role="list" aria-label="Verified Contact Channels">
+      {/* 4-Card Frosted Glass Action Row: 2x2 on narrow phones (<420px), single row on larger screens */}
+      <div className="grid grid-cols-2 min-[420px]:grid-cols-4 gap-2.5 sm:gap-4" role="list" aria-label="Verified Contact Channels">
         {CONTACT_CHANNELS.map((channel) => {
           const Icon = getChannelIcon(channel.id);
 
@@ -88,7 +88,7 @@ export function ContactFooterSection({ onNavigate }: ContactFooterSectionProps) 
       data-section="contact"
       className="relative z-10 bg-[#070512]/50 border-t border-white/18 pt-14 sm:pt-20 pb-[calc(84px+env(safe-area-inset-bottom))] md:pb-12 px-4 sm:px-6 lg:px-8 scroll-mt-24"
     >
-      <div className="mx-auto max-w-6xl space-y-12">
+      <div className="mx-auto max-w-6xl 2xl:max-w-[1320px] min-[2200px]:max-w-[1440px] space-y-12">
         {/* Branding & Action Panel */}
         <ContactPanel />
 
@@ -171,7 +171,7 @@ export function ContactFooterSection({ onNavigate }: ContactFooterSectionProps) 
             </span>
           </p>
 
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
             <a
               href="https://www.instagram.com/_.piyuuuuush_/"
               target="_blank"

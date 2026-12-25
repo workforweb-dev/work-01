@@ -29,7 +29,7 @@ export function AboutVisionSection() {
       aria-labelledby="vision-heading"
       className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 scroll-mt-24"
     >
-      <div className="mx-auto max-w-6xl space-y-6 sm:space-y-8">
+      <div className="mx-auto max-w-6xl 2xl:max-w-[1320px] min-[2200px]:max-w-[1440px] space-y-6 sm:space-y-8">
         {/* Top Row: 2 Columns */}
         <div className="glass-panel p-5 sm:p-8 lg:p-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
@@ -85,8 +85,8 @@ export function AboutVisionSection() {
                 </p>
               </div>
 
-              {/* Capability Cards (2x2 Grid) */}
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
+              {/* Capability Cards (1 col on narrow phones, 2x2 Grid from 420px+) */}
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2.5 sm:gap-3.5">
                 <div className="glass-inset rounded-2xl p-3 sm:p-4">
                   <div className="flex items-center gap-1.5 sm:gap-2 text-violet-200 mb-1.5">
                     <CalendarClock className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
@@ -124,9 +124,9 @@ export function AboutVisionSection() {
                 </div>
 
                 <div className="glass-inset rounded-2xl p-3 sm:p-4 overflow-hidden">
-                  <div className="flex items-center gap-1 min-[420px]:gap-1.5 sm:gap-2 text-violet-200 mb-1.5 min-w-0">
-                    <Clapperboard className="hidden min-[360px]:block w-3 h-3 sm:w-4 sm:h-4 shrink-0" />
-                    <span className="text-[7.5px] min-[410px]:text-[8.5px] min-[480px]:text-[10px] sm:text-xs font-medium uppercase tracking-[-0.02em] min-[410px]:tracking-normal sm:tracking-wider leading-tight whitespace-nowrap">
+                  <div className="flex items-center gap-1.5 sm:gap-2 text-violet-200 mb-1.5 min-w-0">
+                    <Clapperboard className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                    <span className="text-[10px] sm:text-xs font-medium uppercase tracking-wider leading-tight">
                       Post-Production Stack
                     </span>
                   </div>

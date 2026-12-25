@@ -66,11 +66,11 @@ export function ReelLightboxModal({ reel, onClose, onBookSimilar }: ReelLightbox
       role="dialog"
       aria-modal="true"
       aria-labelledby="lightbox-reel-title"
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/72 p-4"
+      className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-black/72 p-3 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="glass-panel relative w-full max-w-3xl overflow-hidden p-4 sm:p-6"
+        className="glass-panel relative my-auto w-full max-w-3xl max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-y-auto p-4 sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <button

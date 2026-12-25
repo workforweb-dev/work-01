@@ -90,7 +90,7 @@ export function TeamFeaturesSection() {
       aria-labelledby="team-features-heading"
       className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 scroll-mt-24"
     >
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-6xl 2xl:max-w-[1320px] min-[2200px]:max-w-[1440px]">
         {/* Section Header: Independent Creators */}
         <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
           <p className="text-xs font-medium tracking-[0.22em] text-violet-300 uppercase mb-2.5">
@@ -123,26 +123,26 @@ export function TeamFeaturesSection() {
               className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-48 w-3/4 rounded-full bg-violet-600/12 blur-3xl"
             />
 
-            <div className="relative grid grid-cols-2 divide-x divide-violet-300/15">
+            <div className="relative grid grid-cols-1 min-[480px]:grid-cols-2 divide-y min-[480px]:divide-y-0 min-[480px]:divide-x divide-violet-300/15">
               {TEAM_MEMBERS.map((member) => (
                 <div
                   key={member.name}
-                  className="group p-4 sm:p-9 lg:p-11 flex flex-col justify-between gap-4 sm:gap-6 transition-colors duration-300 hover:bg-violet-500/[0.04]"
+                  className="group p-5 min-[480px]:p-6 sm:p-9 lg:p-11 flex flex-col justify-between gap-4 sm:gap-6 transition-colors duration-300 hover:bg-violet-500/[0.04]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                     <span className="text-[11px] sm:text-xs font-mono tabular-nums tracking-wider text-violet-300/75">
                       {member.index}
                     </span>
-                    <span className="inline-flex items-center rounded-full border border-violet-400/30 bg-violet-500/10 px-2.5 py-0.5 sm:px-3.5 sm:py-1 text-[10px] sm:text-xs font-medium tracking-wide text-violet-200 whitespace-nowrap shadow-[0_0_18px_-4px_rgba(168,85,247,0.3)] transition-colors duration-300 group-hover:border-violet-300/50 group-hover:bg-violet-500/15">
+                    <span className="inline-flex items-center rounded-full border border-violet-400/30 bg-violet-500/10 px-2.5 py-0.5 sm:px-3.5 sm:py-1 text-[10.5px] sm:text-xs font-medium tracking-wide text-violet-200 whitespace-nowrap shadow-[0_0_18px_-4px_rgba(168,85,247,0.3)] transition-colors duration-300 group-hover:border-violet-300/50 group-hover:bg-violet-500/15">
                       {member.experience}
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="clipzo-violet-gradient-text inline-block text-xl sm:text-4xl lg:text-[2.6rem] font-bold tracking-tight leading-[1.1]">
+                    <h3 className="clipzo-violet-gradient-text inline-block text-2xl sm:text-4xl lg:text-[2.6rem] font-bold tracking-tight leading-[1.1]">
                       {member.name}
                     </h3>
-                    <p className="mt-1.5 sm:mt-2 font-serif italic text-xs sm:text-lg text-zinc-200/90 tracking-wide">
+                    <p className="mt-1.5 sm:mt-2 font-serif italic text-sm sm:text-lg text-zinc-200/90 tracking-wide">
                       {member.designation}
                     </p>
                   </div>
@@ -155,7 +155,7 @@ export function TeamFeaturesSection() {
         <div className="mt-8 sm:mt-10">
           <div
             data-testid="why-choose-us-grid"
-            className="grid grid-cols-2 gap-2.5 sm:gap-5"
+            className="grid grid-cols-1 min-[380px]:grid-cols-2 lg:grid-cols-2 gap-2.5 sm:gap-5"
           >
             {STUDIO_FEATURES.map(({ title, description, Icon }) => (
               <div

@@ -133,8 +133,11 @@ export function ParallaxStorySection() {
       data-testid="parallax-story-section"
       className="py-10 sm:py-16 px-4 sm:px-6 lg:px-8"
     >
-      <div ref={containerRef} className="relative mx-auto max-w-6xl min-h-[max(960px,185svh)]">
-        <div className="glass-panel sticky top-16 sm:top-24 rounded-3xl p-5 sm:p-8 lg:p-10 overflow-hidden">
+      <div
+        ref={containerRef}
+        className="relative mx-auto max-w-6xl 2xl:max-w-[1320px] min-[2200px]:max-w-[1440px] min-h-[max(960px,185svh)] [@media(max-height:560px)]:min-h-0"
+      >
+        <div className="glass-panel sticky [@media(max-height:560px)]:static top-16 sm:top-24 [@media(max-height:740px)]:sm:top-16 rounded-3xl p-4 min-[375px]:p-5 sm:p-8 lg:p-10 overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center lg:min-h-[470px]">
             {/* Left Column: Cross-fading Story Chapters + Stepper */}
             <div className="lg:col-span-5 relative flex flex-col justify-center">
@@ -152,7 +155,7 @@ export function ParallaxStorySection() {
 
               {/* Interactive Chapter Progress Switcher */}
               <div
-                className="mb-5 flex items-center gap-2 border-b border-white/12 pb-3"
+                className="mb-5 flex flex-wrap items-center gap-1.5 sm:gap-2 border-b border-white/12 pb-3"
                 role="tablist"
                 aria-label="Production pipeline stages"
               >
@@ -165,7 +168,7 @@ export function ParallaxStorySection() {
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => handleSelectChapter(idx, chapter.targetProgress)}
-                      className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+                      className={`rounded-full px-2.5 sm:px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
                         isActive
                           ? 'bg-white/[0.16] text-white border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.26)]'
                           : 'text-zinc-300/80 hover:text-white border border-transparent'
@@ -177,7 +180,7 @@ export function ParallaxStorySection() {
                 })}
               </div>
 
-              <div className="relative min-h-[172px] sm:min-h-[188px]">
+              <div className="grid">
                 {CHAPTERS.map((chapter, idx) => {
                   const isActive = activeIndex === idx;
                   return (
@@ -190,7 +193,7 @@ export function ParallaxStorySection() {
                       }}
                       transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                       aria-hidden={!isActive}
-                      className={`absolute inset-0 flex flex-col justify-start ${
+                      className={`col-start-1 row-start-1 flex flex-col justify-start ${
                         isActive ? 'pointer-events-auto' : 'pointer-events-none'
                       }`}
                     >

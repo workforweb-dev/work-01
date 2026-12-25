@@ -122,7 +122,7 @@ export function InfiniteFlowGallery() {
         style={{ background: 'radial-gradient(circle, rgba(59,130,246,0.18), transparent 68%)' }}
       />
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 mb-8 text-center relative z-10">
+      <div className="mx-auto max-w-6xl 2xl:max-w-[1320px] min-[2200px]:max-w-[1440px] px-4 sm:px-6 lg:px-8 mb-8 text-center relative z-10">
         <p className="text-xs font-medium tracking-widest text-violet-300 uppercase mb-2">
           In Motion
         </p>
@@ -147,7 +147,7 @@ export function InfiniteFlowGallery() {
         }}
       >
         <div
-          className="mx-auto h-full w-full max-w-[1440px] px-4 sm:px-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5 items-start"
+          className="mx-auto h-full w-full max-w-[1440px] 2xl:max-w-[1680px] min-[2200px]:max-w-[1920px] px-4 sm:px-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5 items-start"
           style={{
             transform: 'rotateX(19deg) rotateZ(-13deg) scale(1.14)',
             transformOrigin: '50% 50%',

@@ -189,10 +189,10 @@ export function Navigation({
         }`}
         style={{ top: 'max(1.25rem, env(safe-area-inset-top))' }}
       >
-        <div className="pointer-events-auto relative w-full max-w-5xl">
+        <div className="pointer-events-auto relative w-full max-w-5xl 2xl:max-w-6xl">
           <nav
             aria-label="Primary Navigation"
-            className="glass-nav flex items-center justify-between gap-4 md:gap-8 rounded-full px-4 py-2"
+            className="glass-nav flex items-center justify-between gap-2 sm:gap-4 lg:gap-8 rounded-full px-3 sm:px-4 py-2"
           >
             {/* Zone 1: Clickframe Brand Mark + Wordmark */}
             <a

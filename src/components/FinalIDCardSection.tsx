@@ -670,7 +670,7 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
       style={{ background: ID_CARD_CONFIG.colors.sectionBackground }}
     >
       {/* Unified Rounded Glass Boundary — ambient layer stays clipped while floating card & starbursts stay fully visible */}
-      <div className="glass-panel relative mx-auto max-w-6xl overflow-visible rounded-[32px] sm:rounded-[40px] px-5 pt-6 pb-10 sm:px-10 sm:pt-8 sm:pb-12 lg:px-14 bg-[#0B0718]/55 border border-white/15">
+      <div className="glass-panel relative mx-auto max-w-6xl 2xl:max-w-[1320px] min-[2200px]:max-w-[1440px] overflow-visible rounded-[32px] sm:rounded-[40px] px-4 min-[360px]:px-5 pt-6 pb-10 sm:px-10 sm:pt-8 sm:pb-12 lg:px-14 bg-[#0B0718]/55 border border-white/15">
         {/* Soft Ambient Background Graphics & Clipped Theme Ribbons */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
           <div
@@ -911,7 +911,7 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                           ? { duration: 0 }
                           : { type: 'spring', stiffness: 230, damping: 25, mass: 0.9 }
                       }
-                      className="relative w-[262px] sm:w-[344px] md:w-[366px]"
+                      className="relative w-[min(262px,calc(100vw-5.25rem))] sm:w-[344px] md:w-[366px]"
                       style={{ transformStyle: 'preserve-3d' }}
                     >
                       {/* FRONT FACE */}

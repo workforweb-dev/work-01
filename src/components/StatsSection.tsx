@@ -126,7 +126,7 @@ export function StatsSection() {
       data-testid="stats-section"
       className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8"
     >
-      <div className="mx-auto max-w-6xl space-y-6 sm:space-y-8">
+      <div className="mx-auto max-w-6xl 2xl:max-w-[1320px] min-[2200px]:max-w-[1440px] space-y-6 sm:space-y-8">
         <div className="text-center mb-8 sm:mb-10">
           <SplitHeading
             as="h2"
@@ -139,11 +139,11 @@ export function StatsSection() {
         </div>
 
         {/* 4 Counter Cards with Animated Progress Bars */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
           {STATS.map((stat, idx) => (
             <div
               key={stat.label}
-              className="glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between transition-colors duration-200 hover:border-white/30"
+              className="glass-card rounded-3xl p-4 sm:p-6 flex flex-col justify-between transition-colors duration-200 hover:border-white/30"
             >
               <div className="text-3xl sm:text-4xl font-bold tracking-tight text-white tabular-nums">
                 <span

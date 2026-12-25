@@ -72,7 +72,7 @@ export function DesignTickersSection() {
       aria-labelledby="tickers-heading"
       className={`cv-section py-12 sm:py-16 overflow-hidden ${inView ? '' : 'ticker-paused'}`}
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 text-center mb-8">
+      <div className="mx-auto max-w-6xl 2xl:max-w-[1320px] min-[2200px]:max-w-[1440px] px-4 sm:px-6 lg:px-8 text-center mb-8">
         <p className="text-xs font-medium tracking-widest text-violet-300 uppercase mb-2">
           Full-Spectrum Studio
         </p>

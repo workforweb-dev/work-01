@@ -461,7 +461,7 @@ export function ReelShowcaseSection(_props: ReelShowcaseSectionProps) {
       aria-labelledby="portfolio-heading"
       className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 scroll-mt-24"
     >
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-6xl 2xl:max-w-[1320px] min-[2200px]:max-w-[1440px]">
         {/* Section Header */}
         <div className="flex flex-col gap-5 mb-8 sm:mb-10">
           <div>

@@ -208,7 +208,7 @@ export function TiltShowcaseSection({ onBookPackage }: TiltShowcaseSectionProps)
       aria-labelledby="packages-heading"
       className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8"
     >
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-6xl 2xl:max-w-[1320px] min-[2200px]:max-w-[1440px]">
         <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
           <p className="text-xs font-medium tracking-widest text-violet-300 uppercase mb-2">
             Retainer Scopes

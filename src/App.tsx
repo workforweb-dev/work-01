@@ -335,7 +335,7 @@ export default function App() {
               className="relative z-10 pt-24 sm:pt-28"
             >
               <main>
-                <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="mx-auto max-w-6xl 2xl:max-w-[1320px] min-[2200px]:max-w-[1440px] px-4 sm:px-6 lg:px-8 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <p className="text-xs font-medium tracking-widest text-violet-300 uppercase">
                       Studio Hub · Client Workspace

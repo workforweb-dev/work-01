@@ -147,8 +147,8 @@ export function StudioDashboardSection() {
       data-testid="studio-dashboard-section"
       className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8"
     >
-      <div className="mx-auto max-w-6xl">
-        <div className="glass-panel p-6 sm:p-10">
+      <div className="mx-auto max-w-6xl 2xl:max-w-[1320px] min-[2200px]:max-w-[1440px]">
+        <div className="glass-panel p-5 sm:p-10">
           {/* Header Row */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
             <div>
@@ -170,7 +170,7 @@ export function StudioDashboardSection() {
               <div
                 role="group"
                 aria-label="Workflow Preset"
-                className="glass-inset inline-flex items-center rounded-full p-1"
+                className="glass-inset inline-flex flex-wrap items-center justify-center gap-0.5 rounded-2xl sm:rounded-full p-1 max-w-full"
               >
                 {WORKFLOW_PRESETS.map((preset) => {
                   const selected = activePreset === preset.id;

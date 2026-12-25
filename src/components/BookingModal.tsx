@@ -61,11 +61,11 @@ export function BookingModal({ open, onClose }: BookingModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="booking-modal-title"
-      className="fixed inset-0 z-[75] flex items-center justify-center bg-black/68 p-4"
+      className="fixed inset-0 z-[75] flex items-center justify-center overflow-y-auto bg-black/68 p-3 sm:p-4"
       onClick={handleResetAndClose}
     >
       <div
-        className="glass-panel relative w-full max-w-lg p-6 sm:p-8"
+        className="glass-panel relative my-auto w-full max-w-lg max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-y-auto p-5 sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <button

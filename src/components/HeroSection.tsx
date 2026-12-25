@@ -230,19 +230,19 @@ export function HeroSection({ onCheckPortfolio }: HeroSectionProps) {
     <section
       id="top"
       data-section="top"
-      className="relative pt-[calc(5.25rem+env(safe-area-inset-top))] sm:pt-[calc(7.25rem+env(safe-area-inset-top))] pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 overflow-visible"
+      className="relative pt-[calc(4.75rem+env(safe-area-inset-top))] sm:pt-[calc(6.75rem+env(safe-area-inset-top))] [@media(max-height:500px)]:pt-[calc(4.75rem+env(safe-area-inset-top))] pb-10 sm:pb-16 px-3 min-[360px]:px-4 sm:px-6 lg:px-8 overflow-visible"
     >
-      {/* Main Hero Frosted Glass Container (45px blur, 44px corners) */}
+      {/* Main Hero Frosted Glass Container (45px blur, fluid corners) */}
       <div
         data-testid="hero-glass-container"
-        className="glass-hero relative mx-auto max-w-6xl overflow-hidden rounded-[40px] sm:rounded-[48px] px-5 py-8 sm:px-10 sm:py-12 lg:px-12 lg:py-14 flex flex-col items-center text-center"
+        className="glass-hero relative mx-auto max-w-6xl 2xl:max-w-[1320px] min-[2200px]:max-w-[1440px] overflow-hidden rounded-[30px] sm:rounded-[48px] px-4 py-7 min-[375px]:px-5 min-[375px]:py-8 sm:px-10 sm:py-12 lg:px-12 lg:py-14 flex flex-col items-center text-center"
       >
-        {/* Eyebrow Tag — 20px Frosted Glass Badge (static, no intro animation) */}
-        <div className="glass-badge inline-flex items-center gap-2.5 rounded-full px-2 py-1.5 mb-6">
-          <span className="rounded-full bg-white/[0.14] border border-white/25 px-3 py-0.5 text-xs font-semibold tracking-wider text-white tabular-nums">
+        {/* Eyebrow Tag — 20px Frosted Glass Badge (single-line on all widths) */}
+        <div className="glass-badge inline-flex items-center gap-2 sm:gap-2.5 rounded-full px-1.5 sm:px-2 py-1 sm:py-1.5 mb-5 sm:mb-6 max-w-full">
+          <span className="rounded-full bg-white/[0.14] border border-white/25 px-2.5 sm:px-3 py-0.5 text-[11px] sm:text-xs font-semibold tracking-wider text-white tabular-nums shrink-0">
             2026
           </span>
-          <span className="pr-2.5 font-serif italic text-sm text-zinc-100">
+          <span className="pr-2 sm:pr-2.5 font-serif italic text-[12px] min-[375px]:text-[13px] sm:text-sm text-zinc-100 whitespace-nowrap">
             AI-Native Creative Studio
           </span>
         </div>
@@ -260,8 +260,8 @@ export function HeroSection({ onCheckPortfolio }: HeroSectionProps) {
         <h1
           ref={headlineRef}
           data-testid="hero-kinetic-headline"
-          className="relative z-10 max-w-4xl font-semibold tracking-tight gradient-text leading-[1.08] text-balance"
-          style={{ fontSize: 'clamp(2.35rem, 4.8vw, 4.5rem)' }}
+          className="relative z-10 max-w-4xl 2xl:max-w-5xl font-semibold tracking-tight gradient-text leading-[1.08] text-balance"
+          style={{ fontSize: 'clamp(1.85rem, 4.4vw + 0.55rem, 4.75rem)' }}
         >
           We Design Brands That Speak Through{' '}
           <span className="font-serif italic font-semibold">Visuals</span>
@@ -271,7 +271,7 @@ export function HeroSection({ onCheckPortfolio }: HeroSectionProps) {
         <p
           ref={subheadingRef}
           data-testid="hero-subheading"
-          className="mt-5 max-w-2xl text-base sm:text-lg text-zinc-200/90 leading-relaxed"
+          className="mt-4 sm:mt-5 max-w-2xl text-[14.5px] min-[375px]:text-[15.5px] sm:text-lg text-zinc-200/90 leading-relaxed"
         >
           Studio-grade brand identities, high-retention reel production, and digital experiences
           crafted for ambitious startups, luxury showrooms, and creators across Bhopal, Indore, and
@@ -282,7 +282,7 @@ export function HeroSection({ onCheckPortfolio }: HeroSectionProps) {
         <div
           ref={ctaRef}
           data-testid="hero-cta-wrap"
-          className="mt-8 flex items-center justify-center"
+          className="mt-6 sm:mt-8 flex items-center justify-center"
         >
           <LiquidMetalButton
             label="Check Portfolio"

@@ -4,14 +4,21 @@ import { ArrowRight, Instagram, MessageCircle, RotateCw } from 'lucide-react';
 import {
   BARCODE_BAR_WIDTHS,
   classifyCardPointerGesture,
-  computeLanyardKinematics,
-  createInitialLanyardState,
   resolveIdCardDeviceProfile,
   resolveLanyardDeviceConfig,
-  stepLanyardSimulation,
-  type CardPointerGesture,
-  type LanyardPhysicsState,
 } from '../utils/idCardPhysics';
+import {
+  DEFAULT_ROPE_SEGMENTS,
+  applyThrowImpulse,
+  buildRibbonSvgGeometry,
+  computeReleaseVelocity,
+  createInitialRopeLanyardState,
+  isBackFaceVisible,
+  stepRopeLanyardSimulation,
+  triggerCardFlip,
+  type PointerSample,
+  type RopeLanyardState,
+} from '../utils/lanyardRopePhysics';
 
 /**
  * Edit name, portrait photo, contact links, and palette colors in one place.
@@ -232,16 +239,24 @@ function MetallicSwivelHookAndConnector({ isCompact }: { isCompact: boolean }) {
 export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const strapPivotRef = useRef<HTMLDivElement | null>(null);
-  const strapFabricRef = useRef<HTMLDivElement | null>(null);
+  const ribbonBodyRef = useRef<SVGPathElement | null>(null);
+  const ribbonWeaveRef = useRef<SVGPathElement | null>(null);
+  const ribbonSheenRef = useRef<SVGPathElement | null>(null);
+  const ribbonStitchLRef = useRef<SVGPathElement | null>(null);
+  const ribbonStitchRRef = useRef<SVGPathElement | null>(null);
+  const ribbonBarRef = useRef<SVGLineElement | null>(null);
+  const ribbonEmblemRef = useRef<SVGGElement | null>(null);
   const claspJointRef = useRef<HTMLDivElement | null>(null);
   const hookSwingRef = useRef<HTMLDivElement | null>(null);
   const cardPivotRef = useRef<HTMLDivElement | null>(null);
   const cardBodyRef = useRef<HTMLDivElement | null>(null);
+  const cardShadowRef = useRef<HTMLDivElement | null>(null);
   const glareFrontRef = useRef<HTMLDivElement | null>(null);
   const glareBackRef = useRef<HTMLDivElement | null>(null);
   const holoFrontRef = useRef<HTMLDivElement | null>(null);
   const holoBackRef = useRef<HTMLDivElement | null>(null);
+  const specSweepFrontRef = useRef<HTMLDivElement | null>(null);
+  const specSweepBackRef = useRef<HTMLDivElement | null>(null);
 
   const [hasEntered, setHasEntered] = useState(false);
   const [isInViewport, setIsInViewport] = useState(false);
@@ -264,24 +279,36 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
   const isCompact = viewportWidth < 640;
   const lanyardConfig = resolveLanyardDeviceConfig(viewportWidth, reducedMotion);
 
-  const baseStrapLen = lanyardConfig.baseStrapLength;
+  const baseStrapLen = isCompact ? 72 : 96;
+  const ribbonWidth = isCompact ? 38 : 44;
+  const svgCanvasW = isCompact ? 560 : 880;
+  const svgCanvasH = isCompact ? 340 : 420;
+  const svgCenterX = svgCanvasW / 2;
   const strapToBailOverlap = 10;
   const cardTopFromBail = isCompact ? 46 : 64;
   const slotCenterFromCardTop = isCompact ? 22 : 28;
   const stageReservedHeight =
-    baseStrapLen - strapToBailOverlap + cardTopFromBail + cardHeight + (isCompact ? 12 : 10);
+    baseStrapLen - strapToBailOverlap + cardTopFromBail + cardHeight + (isCompact ? 14 : 12);
 
-  const simStateRef = useRef<LanyardPhysicsState>(createInitialLanyardState(true));
+  const simStateRef = useRef<RopeLanyardState>(
+    createInitialRopeLanyardState(baseStrapLen, DEFAULT_ROPE_SEGMENTS, true)
+  );
+  const isFlippedRef = useRef(false);
   const hasInitializedDropRef = useRef(false);
+  const pointerSamplesRef = useRef<PointerSample[]>([]);
   const interactionRef = useRef({
     isDragging: false,
-    gesture: 'pending' as CardPointerGesture,
+    gesture: 'pending' as 'pending' | 'drag' | 'scroll',
     dragStartX: 0,
     dragStartY: 0,
-    dragX: 0,
-    dragY: 0,
-    baseDragX: 0,
-    baseDragY: 0,
+    baseTargetX: 0,
+    baseTargetY: baseStrapLen,
+    dragTargetX: 0,
+    dragTargetY: baseStrapLen,
+    dragVelX: 0,
+    dragVelY: 0,
+    grabOffsetX: 0,
+    grabOffsetY: 0,
     isHovered: false,
     hoverNormX: 0,
     hoverNormY: 0,
@@ -291,14 +318,22 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
 
   const configRef = useRef({
     baseStrapLen,
+    ribbonWidth,
+    svgCenterX,
     swingScale: lanyardConfig.swingScale,
     allowHoverTilt: lanyardConfig.allowHoverTilt,
+    allowFreeSpin: !reducedMotion,
+    isCompact,
     reducedMotion,
   });
   configRef.current = {
     baseStrapLen,
+    ribbonWidth,
+    svgCenterX,
     swingScale: lanyardConfig.swingScale,
     allowHoverTilt: lanyardConfig.allowHoverTilt,
+    allowFreeSpin: !reducedMotion,
+    isCompact,
     reducedMotion,
   };
 
@@ -374,50 +409,92 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
     return () => observer.disconnect();
   }, [deviceProfile.mode]);
 
-  const applyVisualTransforms = (s: LanyardPhysicsState) => {
+  const applyVisualTransforms = (s: RopeLanyardState) => {
     const cfg = configRef.current;
-    const kin = computeLanyardKinematics({
-      strapAngleRad: s.strapAngle,
-      dropOffsetPx: s.dropOffset,
-      cardRelativeAngleRad: s.cardRelativeAngle,
-      baseStrapLength: cfg.baseStrapLen,
+    const geo = buildRibbonSvgGeometry(s.nodes, {
+      ribbonWidth: cfg.ribbonWidth,
+      offsetX: cfg.svgCenterX,
+      offsetY: 0,
+      yawDeg: s.yawDeg,
+      stretchRatio: s.stretchRatio,
+      stitchInset: cfg.isCompact ? 4.8 : 5.5,
     });
 
-    if (strapPivotRef.current) {
-      strapPivotRef.current.style.transform = `translate3d(-50%, 0, 0) rotateZ(${kin.strapRotateZDeg}deg)`;
+    if (ribbonBodyRef.current) {
+      ribbonBodyRef.current.setAttribute('d', geo.bodyPath);
     }
-    if (strapFabricRef.current) {
-      strapFabricRef.current.style.transform = `translate3d(0, ${kin.effectiveStrapLength - 420}px, 0) scaleX(${kin.strapStretchScaleX}) scaleY(${kin.strapStretchScaleY})`;
+    if (ribbonWeaveRef.current) {
+      ribbonWeaveRef.current.setAttribute('d', geo.bodyPath);
     }
-    if (claspJointRef.current) {
-      claspJointRef.current.style.transform = `translate3d(-50%, ${kin.effectiveStrapLength - 10}px, 0)`;
+    if (ribbonSheenRef.current) {
+      ribbonSheenRef.current.setAttribute('d', geo.centerSheenPath);
     }
-    if (hookSwingRef.current) {
-      hookSwingRef.current.style.transform = `rotateZ(${kin.hookOffsetDeg}deg) rotateY(${(s.yawY * 0.25).toFixed(2)}deg)`;
+    if (ribbonStitchLRef.current) {
+      ribbonStitchLRef.current.setAttribute('d', geo.leftStitchPath);
     }
-    if (cardPivotRef.current) {
-      const scale = interactionRef.current.isDragging
-        ? 1.022
-        : interactionRef.current.isHovered && cfg.allowHoverTilt
-          ? 1.015
-          : 1;
-      cardPivotRef.current.style.transform = `rotateZ(${kin.cardLocalRotateZDeg}deg) rotateX(${s.pitchX.toFixed(2)}deg) rotateY(${s.yawY.toFixed(2)}deg) scale(${scale})`;
+    if (ribbonStitchRRef.current) {
+      ribbonStitchRRef.current.setAttribute('d', geo.rightStitchPath);
+    }
+    if (ribbonBarRef.current) {
+      ribbonBarRef.current.setAttribute('x1', geo.barStartX.toFixed(1));
+      ribbonBarRef.current.setAttribute('y1', geo.barStartY.toFixed(1));
+      ribbonBarRef.current.setAttribute('x2', geo.barEndX.toFixed(1));
+      ribbonBarRef.current.setAttribute('y2', geo.barEndY.toFixed(1));
+    }
+    if (ribbonEmblemRef.current) {
+      const emblemScale = Math.max(0.55, geo.endWidthScale);
+      ribbonEmblemRef.current.setAttribute(
+        'transform',
+        `translate(${geo.emblemX.toFixed(1)}, ${geo.emblemY.toFixed(1)}) rotate(${geo.emblemAngleDeg.toFixed(1)}) scale(${emblemScale.toFixed(2)}, 1)`
+      );
     }
 
+    const cardLocalDeg = (-s.cardAngleZ * 180) / Math.PI;
+    const blendedHookDeg = geo.endTangentDeg * 0.65 + cardLocalDeg * 0.35;
+
+    if (claspJointRef.current) {
+      claspJointRef.current.style.transform = `translate3d(calc(-50% + ${geo.endX.toFixed(2)}px), ${(geo.endY - 10).toFixed(2)}px, 0)`;
+    }
+    if (hookSwingRef.current) {
+      hookSwingRef.current.style.transform = `rotateZ(${blendedHookDeg.toFixed(2)}deg) rotateY(${(s.yawDeg * 0.32).toFixed(2)}deg)`;
+    }
+
+    if (cardPivotRef.current) {
+      const scale = interactionRef.current.isDragging
+        ? 1.032
+        : interactionRef.current.isHovered && cfg.allowHoverTilt
+          ? 1.016
+          : 1;
+      cardPivotRef.current.style.transform = `rotateZ(${cardLocalDeg.toFixed(2)}deg) rotateX(${s.pitchDeg.toFixed(2)}deg) rotateY(${s.yawDeg.toFixed(2)}deg) scale(${scale})`;
+    }
+
+    // Dynamic ambient cast shadow under the hanging card
+    if (cardShadowRef.current) {
+      const yawRad = (s.yawDeg * Math.PI) / 180;
+      const shadowScaleX = Math.max(0.28, Math.abs(Math.cos(yawRad)));
+      const shadowX = -geo.endX * 0.14 - Math.sin(yawRad) * 18;
+      const shadowY = 18 + Math.max(0, geo.endY - cfg.baseStrapLen) * 0.18 + Math.abs(s.pitchDeg) * 0.5;
+      cardShadowRef.current.style.transform = `translate3d(${shadowX.toFixed(1)}px, ${shadowY.toFixed(1)}px, -24px) scaleX(${shadowScaleX.toFixed(3)})`;
+      cardShadowRef.current.style.opacity = cfg.reducedMotion
+        ? '0.36'
+        : (0.42 + (interactionRef.current.isDragging ? 0.18 : 0)).toFixed(2);
+    }
+
+    // Specular lighting + holographic sheen driven by real 3D card orientation
+    const yawRad = (s.yawDeg * Math.PI) / 180;
+    const faceGlint = Math.abs(Math.sin(yawRad));
     const ptrX =
       interactionRef.current.isHovered || interactionRef.current.isDragging
         ? interactionRef.current.pointerRatioX * 100
-        : 50 + s.yawY * 1.8;
+        : s.glareX;
     const ptrY =
       interactionRef.current.isHovered || interactionRef.current.isDragging
         ? interactionRef.current.pointerRatioY * 100
-        : 36 - s.pitchX * 1.6;
+        : s.glareY;
     const nextGlare = cfg.reducedMotion
       ? '0'
-      : interactionRef.current.isDragging || interactionRef.current.isHovered
-        ? '0.68'
-        : '0.24';
-    const glareTransform = `translate3d(${((ptrX - 50) * 0.52).toFixed(1)}%, ${((ptrY - 50) * 0.52).toFixed(1)}%, 0)`;
+      : Math.min(0.82, (interactionRef.current.isDragging || interactionRef.current.isHovered ? 0.62 : 0.24) + faceGlint * 0.22).toFixed(2);
+    const glareTransform = `translate3d(${((ptrX - 50) * 0.58).toFixed(1)}%, ${((ptrY - 50) * 0.52).toFixed(1)}%, 0)`;
 
     if (glareFrontRef.current) {
       glareFrontRef.current.style.opacity = nextGlare;
@@ -428,12 +505,25 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
       glareBackRef.current.style.transform = glareTransform;
     }
 
+    // Soft feathered polycarbonate glass highlight sweep when spinning or swinging
+    const sweepShift = ((Math.sin(yawRad * 1.15) + 1) * 0.5) * 90 - 45;
+    const sweepOpacity = cfg.reducedMotion
+      ? '0'
+      : Math.min(0.36, 0.04 + faceGlint * 0.32 + (interactionRef.current.isDragging ? 0.08 : 0)).toFixed(2);
+    const sweepTransform = `translate3d(${sweepShift.toFixed(1)}%, 0, 0)`;
+    if (specSweepFrontRef.current) {
+      specSweepFrontRef.current.style.opacity = sweepOpacity;
+      specSweepFrontRef.current.style.transform = sweepTransform;
+    }
+    if (specSweepBackRef.current) {
+      specSweepBackRef.current.style.opacity = sweepOpacity;
+      specSweepBackRef.current.style.transform = sweepTransform;
+    }
+
     const nextHolo = cfg.reducedMotion
       ? '0'
-      : interactionRef.current.isDragging || interactionRef.current.isHovered
-        ? '0.22'
-        : '0.08';
-    const holoTransform = `translate3d(${(s.yawY * 0.85).toFixed(1)}%, ${(-s.pitchX * 0.55).toFixed(1)}%, 0)`;
+      : Math.min(0.32, (interactionRef.current.isDragging || interactionRef.current.isHovered ? 0.2 : 0.09) + faceGlint * 0.14).toFixed(2);
+    const holoTransform = `translate3d(${(Math.sin(yawRad) * 28).toFixed(1)}%, ${(-s.pitchDeg * 0.65).toFixed(1)}%, 0)`;
 
     if (holoFrontRef.current) {
       holoFrontRef.current.style.opacity = nextHolo;
@@ -443,19 +533,28 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
       holoBackRef.current.style.opacity = nextHolo;
       holoBackRef.current.style.transform = holoTransform;
     }
+
+    // Sync React accessible flip state only when the hemisphere actually crosses 90°/270°
+    const nowBack = isBackFaceVisible(s.yawDeg);
+    if (nowBack !== isFlippedRef.current) {
+      isFlippedRef.current = nowBack;
+      setIsFlipped(nowBack);
+    }
   };
 
   useEffect(() => {
     if (!hasEntered || hasInitializedDropRef.current) return;
     hasInitializedDropRef.current = true;
-    simStateRef.current = createInitialLanyardState(reducedMotion);
+    simStateRef.current = createInitialRopeLanyardState(baseStrapLen, DEFAULT_ROPE_SEGMENTS, reducedMotion);
     applyVisualTransforms(simStateRef.current);
-  }, [hasEntered, reducedMotion]);
+  }, [hasEntered, reducedMotion, baseStrapLen]);
 
   useEffect(() => {
     if (reducedMotion || !hasEntered || !isInViewport) {
       if (reducedMotion) {
-        simStateRef.current = createInitialLanyardState(true);
+        simStateRef.current = createInitialRopeLanyardState(baseStrapLen, DEFAULT_ROPE_SEGMENTS, true);
+        simStateRef.current.targetFlipDeg = isFlippedRef.current ? 180 : 0;
+        simStateRef.current.yawDeg = isFlippedRef.current ? 180 : 0;
         applyVisualTransforms(simStateRef.current);
       }
       return;
@@ -473,26 +572,51 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
         return;
       }
 
-      const dt = Math.min(0.032, Math.max(0.001, (now - lastTs) / 1000));
+      const rawDt = Math.min(0.096, Math.max(0.001, (now - lastTs) / 1000));
       lastTs = now;
 
       const inter = interactionRef.current;
       const cfg = configRef.current;
-      const next = stepLanyardSimulation(
-        simStateRef.current,
-        {
-          timeSec: now / 1000,
+
+      // Fixed-timestep sub-stepping keeps throw arcs and 3D flips running in true real-time speed on any frame rate
+      let remaining = rawDt;
+      let next = simStateRef.current;
+      let steps = 0;
+      const fixedStep = 0.016;
+      const baseTime = now / 1000 - rawDt;
+
+      while (remaining > 0.0001 && steps < 6) {
+        const stepDt = Math.min(fixedStep, remaining);
+        if (inter.isDragging) {
+          inter.dragVelX *= 0.88;
+          inter.dragVelY *= 0.88;
+        }
+        next = stepRopeLanyardSimulation(next, {
+          timeSec: baseTime + (rawDt - remaining),
+          dtSeconds: stepDt,
+          restLength: cfg.baseStrapLen,
+          segmentCount: DEFAULT_ROPE_SEGMENTS,
+          gravity: cfg.isCompact ? 1240 : 1440,
           isDragging: inter.isDragging,
-          dragX: inter.dragX,
-          dragY: inter.dragY,
+          dragTargetX: inter.dragTargetX,
+          dragTargetY: inter.dragTargetY,
+          dragVelX: inter.dragVelX,
+          dragVelY: inter.dragVelY,
+          grabOffsetX: inter.grabOffsetX,
+          grabOffsetY: inter.grabOffsetY,
           isHovered: inter.isHovered && cfg.allowHoverTilt,
           hoverNormX: inter.hoverNormX,
           hoverNormY: inter.hoverNormY,
-          baseStrapLength: cfg.baseStrapLen,
           swingScale: cfg.swingScale,
-        },
-        dt
-      );
+          maxReachX: cfg.isCompact ? 140 : 215,
+          minDragY: 16,
+          maxDragY: cfg.baseStrapLen + (cfg.isCompact ? 76 : 104),
+          allowFreeSpin: cfg.allowFreeSpin,
+        });
+        remaining -= stepDt;
+        steps++;
+      }
+
       simStateRef.current = next;
       applyVisualTransforms(next);
       rafId = window.requestAnimationFrame(tick);
@@ -503,7 +627,7 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
       cancelled = true;
       window.cancelAnimationFrame(rafId);
     };
-  }, [reducedMotion, hasEntered, isInViewport]);
+  }, [reducedMotion, hasEntered, isInViewport, baseStrapLen]);
 
   const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (interactionRef.current.isDragging || !lanyardConfig.allowHoverTilt) return;
@@ -540,6 +664,22 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
     };
   }, []);
 
+  const handleFlipAction = () => {
+    if (reducedMotion) {
+      const next = !isFlippedRef.current;
+      isFlippedRef.current = next;
+      setIsFlipped(next);
+      simStateRef.current = {
+        ...simStateRef.current,
+        targetFlipDeg: next ? 180 : 0,
+        yawDeg: next ? 180 : 0,
+      };
+      applyVisualTransforms(simStateRef.current);
+      return;
+    }
+    simStateRef.current = triggerCardFlip(simStateRef.current);
+  };
+
   const handleCardPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     const targetNode = e.target as HTMLElement | null;
@@ -554,19 +694,43 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
     const activePointerId = e.pointerId;
     const pointerType = e.pointerType;
 
-    const s = simStateRef.current;
-    const currentLen = baseStrapLen + s.dropOffset;
-    const currentDx = currentLen * Math.sin(s.strapAngle);
-    const currentDy = currentLen * Math.cos(s.strapAngle) - baseStrapLen;
+    const nodes = simStateRef.current.nodes;
+    const endNode = nodes[nodes.length - 1];
+
+    // Normalized grab point on card face for realistic off-center swing & spin torque
+    const cardEl = cardBodyRef.current;
+    let grabOffsetX = 0;
+    let grabOffsetY = 0;
+    if (cardEl) {
+      const cRect = cardEl.getBoundingClientRect();
+      if (cRect.width > 0 && cRect.height > 0) {
+        grabOffsetX = Math.max(-1, Math.min(1, ((e.clientX - cRect.left) / cRect.width) * 2 - 1));
+        grabOffsetY = Math.max(-1, Math.min(1, ((e.clientY - cRect.top) / cRect.height) * 2 - 1));
+      }
+    }
+
+    const nowSec = performance.now() / 1000;
+    pointerSamplesRef.current = [{ x: e.clientX, y: e.clientY, t: nowSec }];
 
     interactionRef.current.gesture = 'pending';
     interactionRef.current.isDragging = false;
     interactionRef.current.dragStartX = e.clientX;
     interactionRef.current.dragStartY = e.clientY;
-    interactionRef.current.baseDragX = currentDx;
-    interactionRef.current.baseDragY = currentDy;
-    interactionRef.current.dragX = currentDx;
-    interactionRef.current.dragY = currentDy;
+    interactionRef.current.baseTargetX = endNode.x;
+    interactionRef.current.baseTargetY = endNode.y;
+    interactionRef.current.dragTargetX = endNode.x;
+    interactionRef.current.dragTargetY = endNode.y;
+    interactionRef.current.dragVelX = 0;
+    interactionRef.current.dragVelY = 0;
+    interactionRef.current.grabOffsetX = grabOffsetX;
+    interactionRef.current.grabOffsetY = grabOffsetY;
+
+    const onWindowTouchMove = (ev: TouchEvent) => {
+      // Prevent accidental page scrolling once card dragging is actively engaged on mobile
+      if (interactionRef.current.isDragging && ev.cancelable) {
+        ev.preventDefault();
+      }
+    };
 
     const onWindowPointerMove = (ev: PointerEvent) => {
       if (ev.pointerId !== activePointerId) return;
@@ -605,12 +769,21 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
       }
 
       if (!interactionRef.current.isDragging) return;
-      interactionRef.current.dragX = interactionRef.current.baseDragX + dx;
-      interactionRef.current.dragY = interactionRef.current.baseDragY + dy;
 
-      const cardEl = cardBodyRef.current;
-      if (cardEl) {
-        const cRect = cardEl.getBoundingClientRect();
+      const tSec = performance.now() / 1000;
+      const samples = pointerSamplesRef.current;
+      samples.push({ x: ev.clientX, y: ev.clientY, t: tSec });
+      if (samples.length > 10) samples.shift();
+
+      const vel = computeReleaseVelocity(samples, tSec);
+      interactionRef.current.dragVelX = vel.vx;
+      interactionRef.current.dragVelY = vel.vy;
+      interactionRef.current.dragTargetX = interactionRef.current.baseTargetX + dx;
+      interactionRef.current.dragTargetY = interactionRef.current.baseTargetY + dy;
+
+      const currentCardEl = cardBodyRef.current;
+      if (currentCardEl) {
+        const cRect = currentCardEl.getBoundingClientRect();
         if (cRect.width > 0 && cRect.height > 0) {
           interactionRef.current.pointerRatioX = Math.max(0, Math.min(1, (ev.clientX - cRect.left) / cRect.width));
           interactionRef.current.pointerRatioY = Math.max(0, Math.min(1, (ev.clientY - cRect.top) / cRect.height));
@@ -629,24 +802,43 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
       }
 
       const wasPendingTap = ev.type === 'pointerup' && interactionRef.current.gesture === 'pending';
+      const wasDragging = interactionRef.current.isDragging;
+
+      if (wasDragging && !reducedMotion) {
+        const tSec = performance.now() / 1000;
+        const releaseVel = computeReleaseVelocity(pointerSamplesRef.current, tSec);
+        simStateRef.current = applyThrowImpulse(
+          simStateRef.current,
+          releaseVel.vx,
+          releaseVel.vy,
+          interactionRef.current.grabOffsetX,
+          0.016,
+          configRef.current.allowFreeSpin
+        );
+      }
 
       interactionRef.current.isDragging = false;
+      interactionRef.current.dragVelX = 0;
+      interactionRef.current.dragVelY = 0;
       interactionRef.current.gesture = 'pending';
+      pointerSamplesRef.current = [];
       setIsDragging(false);
       dragCleanupRef.current?.();
       dragCleanupRef.current = null;
 
       if (wasPendingTap) {
-        setIsFlipped((prev) => !prev);
+        handleFlipAction();
       }
     };
 
     window.addEventListener('pointermove', onWindowPointerMove, { passive: true });
+    window.addEventListener('touchmove', onWindowTouchMove, { passive: false });
     window.addEventListener('pointerup', finishDrag);
     window.addEventListener('pointercancel', finishDrag);
 
     dragCleanupRef.current = () => {
       window.removeEventListener('pointermove', onWindowPointerMove);
+      window.removeEventListener('touchmove', onWindowTouchMove);
       window.removeEventListener('pointerup', finishDrag);
       window.removeEventListener('pointercancel', finishDrag);
     };
@@ -656,7 +848,7 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
     if (e.target !== e.currentTarget) return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      setIsFlipped((prev) => !prev);
+      handleFlipAction();
     }
   };
 
@@ -773,7 +965,7 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
 
               <button
                 type="button"
-                onClick={() => setIsFlipped((prev) => !prev)}
+                onClick={handleFlipAction}
                 aria-pressed={isFlipped}
                 data-testid="id-card-flip-button"
                 className="glass-btn-subtle inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold tracking-wide text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/[0.18] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-400 whitespace-nowrap shrink-0 cursor-pointer"
@@ -829,44 +1021,96 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                 <StarburstShape className="h-11 w-11 sm:h-14 sm:w-14 drop-shadow-[0_8px_20px_rgba(168,85,247,0.32)]" />
               </motion.div>
 
-              {/* Non-rotating horizontal grommet mask keeps the swinging strap tucked cleanly inside the top slot */}
+              {/* Non-rotating horizontal grommet mask keeps the curved woven ribbon tucked cleanly inside the top slot */}
               <div
                 className="pointer-events-none absolute inset-x-0 top-[9px] z-20"
                 style={{ clipPath: 'inset(0px -600px -1200px -600px)' }}
               >
-                {/* Coupled Pendulum Assembly */}
-                <div
-                  ref={strapPivotRef}
-                  data-testid="id-card-strap-pivot"
-                  className="pointer-events-none absolute top-0 left-1/2 origin-top will-change-transform"
-                  style={{ transform: 'translate3d(-50%, 0, 0)', transformStyle: 'preserve-3d' }}
+                {/* Physics-Driven Curved Woven Lanyard Ribbon (SVG) */}
+                <svg
+                  data-testid="id-card-strap"
+                  width={svgCanvasW}
+                  height={svgCanvasH}
+                  viewBox={`0 0 ${svgCanvasW} ${svgCanvasH}`}
+                  className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 overflow-visible z-10 drop-shadow-[0_14px_22px_rgba(0,0,0,0.48)]"
+                  fill="none"
+                  aria-hidden="true"
                 >
-                  {/* Woven Violet Lanyard Strap */}
-                  <div className="pointer-events-none relative z-10">
-                  <div
-                    ref={strapFabricRef}
-                    data-testid="id-card-strap"
-                    className="pointer-events-none relative z-10 w-10 sm:w-[48px] origin-bottom rounded-b-[4px] shadow-[0_12px_26px_rgba(0,0,0,0.48)] flex flex-col items-center justify-end pb-3 will-change-transform overflow-hidden"
-                    style={{
-                      height: '420px',
-                      transform: `translate3d(0, ${baseStrapLen - 420}px, 0)`,
-                      backgroundColor: ID_CARD_CONFIG.colors.strapBg,
-                      backgroundImage:
-                        'linear-gradient(90deg, rgba(16,8,34,0.36) 0%, rgba(233,213,255,0.22) 24%, rgba(245,243,255,0.34) 50%, rgba(192,132,252,0.18) 78%, rgba(16,8,34,0.38) 100%), repeating-linear-gradient(45deg, rgba(0,0,0,0.1) 0px, rgba(0,0,0,0.1) 2px, transparent 2px, transparent 4px)',
-                    }}
-                  >
-                    <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1.5 border-l border-dashed border-violet-200/45" />
-                    <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-1.5 border-r border-dashed border-violet-200/45" />
-                    <span aria-hidden="true" className="pointer-events-none absolute inset-x-1.5 bottom-8 border-t border-dashed border-violet-200/35" />
-                    <StarburstShape className="relative z-10 h-4 w-4 sm:h-5 sm:w-5 text-[#F5F3FF] mb-1.5" />
-                    <span
-                      className="relative z-10 h-2.5 w-2.5 rounded-full shadow-[inset_0_1px_2px_rgba(255,255,255,0.95),0_1px_3px_rgba(0,0,0,0.65)]"
-                      style={{ background: 'radial-gradient(circle at 35% 30%, #ffffff, #a1a1aa 58%, #3f3f46)' }}
-                    />
-                  </div>
-                </div>
+                  <defs>
+                    <pattern
+                      id="lanyard-twill-weave"
+                      width="8"
+                      height="8"
+                      patternUnits="userSpaceOnUse"
+                      patternTransform="rotate(45)"
+                    >
+                      <rect width="8" height="8" fill="transparent" />
+                      <rect width="2.4" height="8" fill="rgba(0,0,0,0.12)" />
+                      <rect x="4" width="1.2" height="8" fill="rgba(255,255,255,0.06)" />
+                    </pattern>
+                    <linearGradient id="lanyard-fabric-grad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="#4C1D95" />
+                      <stop offset="22%" stopColor="#7C3AED" />
+                      <stop offset="50%" stopColor="#8B5CF6" />
+                      <stop offset="78%" stopColor="#6D28D9" />
+                      <stop offset="100%" stopColor="#3B0764" />
+                    </linearGradient>
+                    <linearGradient id="lanyard-center-sheen" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="rgba(245,243,255,0.08)" />
+                      <stop offset="35%" stopColor="rgba(245,243,255,0.28)" />
+                      <stop offset="100%" stopColor="rgba(233,213,255,0.18)" />
+                    </linearGradient>
+                    <radialGradient id="lanyard-rivet-grad" cx="35%" cy="30%" r="68%">
+                      <stop offset="0%" stopColor="#FFFFFF" />
+                      <stop offset="58%" stopColor="#A1A1AA" />
+                      <stop offset="100%" stopColor="#3F3F46" />
+                    </radialGradient>
+                  </defs>
 
-                {/* Metallic Clasp + Flippable ID Card */}
+                  <path
+                    ref={ribbonBodyRef}
+                    fill="url(#lanyard-fabric-grad)"
+                  />
+                  <path
+                    ref={ribbonWeaveRef}
+                    fill="url(#lanyard-twill-weave)"
+                  />
+                  <path
+                    ref={ribbonSheenRef}
+                    stroke="url(#lanyard-center-sheen)"
+                    strokeWidth={isCompact ? 11 : 13}
+                    strokeLinecap="round"
+                  />
+                  <path
+                    ref={ribbonStitchLRef}
+                    stroke="rgba(221,214,254,0.48)"
+                    strokeWidth="1.2"
+                    strokeDasharray="4 4"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    ref={ribbonStitchRRef}
+                    stroke="rgba(221,214,254,0.48)"
+                    strokeWidth="1.2"
+                    strokeDasharray="4 4"
+                    strokeLinecap="round"
+                  />
+                  <line
+                    ref={ribbonBarRef}
+                    stroke="rgba(221,214,254,0.38)"
+                    strokeWidth="1.2"
+                    strokeDasharray="3 3"
+                  />
+                  <g ref={ribbonEmblemRef}>
+                    <polygon
+                      points="0,-16 2,-10 8,-14 4,-8 10,-6 4,-4 8,2 2,-2 0,4 -2,-2 -8,2 -4,-4 -10,-6 -4,-8 -8,-14 -2,-10"
+                      fill="#F5F3FF"
+                    />
+                    <circle cx="0" cy="10" r="4.8" fill="url(#lanyard-rivet-grad)" stroke="rgba(0,0,0,0.4)" strokeWidth="0.8" />
+                  </g>
+                </svg>
+
+                {/* Metallic Clasp + Flippable 3D Solid Card Assembly */}
                 <div
                   ref={claspJointRef}
                   data-testid="id-card-clasp-joint"
@@ -884,13 +1128,21 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                     <MetallicSwivelHookAndConnector isCompact={isCompact} />
                   </div>
 
+                  {/* Dynamic Projected Ambient Shadow */}
+                  <div
+                    ref={cardShadowRef}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-[54px] left-1/2 -ml-[44%] w-[88%] h-[88%] rounded-[36px] bg-black/65 blur-2xl will-change-transform z-0"
+                    style={{ opacity: 0.42 }}
+                  />
+
                   <div
                     ref={cardPivotRef}
                     data-testid="id-card-drop-wrapper"
                     role="button"
                     tabIndex={0}
                     aria-pressed={isFlipped}
-                    aria-label={`${ID_CARD_CONFIG.name} ID pass (${isFlipped ? 'back side' : 'front side'}). Press Enter or Space to flip, or drag to swing.`}
+                    aria-label={`${ID_CARD_CONFIG.name} ID pass (${isFlipped ? 'back side' : 'front side'}). Press Enter or Space to flip, or drag and throw to swing.`}
                     draggable={false}
                     onDragStart={(e) => e.preventDefault()}
                     onPointerDown={handleCardPointerDown}
@@ -902,18 +1154,37 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                       transformStyle: 'preserve-3d',
                     }}
                   >
-                    <motion.div
+                    <div
                       data-testid="id-card-flip-container"
-                      initial={false}
-                      animate={{ rotateY: isFlipped ? 180 : 0 }}
-                      transition={
-                        reducedMotion
-                          ? { duration: 0 }
-                          : { type: 'spring', stiffness: 230, damping: 25, mass: 0.9 }
-                      }
                       className="relative w-[min(262px,calc(100vw-5.25rem))] sm:w-[344px] md:w-[366px]"
                       style={{ transformStyle: 'preserve-3d' }}
                     >
+                      {/* Solid 3D Rounded Polycarbonate Core Slices (visible as real edge thickness when spinning) */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-[24px] sm:rounded-[28px] border border-violet-300/45"
+                        style={{
+                          backgroundColor: '#2B194E',
+                          transform: 'translateZ(2px)',
+                        }}
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-[24px] sm:rounded-[28px] border border-violet-200/35"
+                        style={{
+                          backgroundColor: '#1E1138',
+                          transform: 'translateZ(0px)',
+                        }}
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-[24px] sm:rounded-[28px] border border-violet-300/45"
+                        style={{
+                          backgroundColor: '#2B194E',
+                          transform: 'translateZ(-2px)',
+                        }}
+                      />
+
                       {/* FRONT FACE */}
                       <div
                         ref={cardBodyRef}
@@ -921,17 +1192,17 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                         aria-hidden={isFlipped}
                         draggable={false}
                         onDragStart={(e) => e.preventDefault()}
-                        className={`relative w-full rounded-[24px] sm:rounded-[28px] px-4 pt-7 pb-4 sm:px-6 sm:pt-11 sm:pb-6 ${
+                        className={`relative w-full rounded-[24px] sm:rounded-[28px] overflow-hidden px-4 pt-7 pb-4 sm:px-6 sm:pt-11 sm:pb-6 ${
                           isFlipped ? 'pointer-events-none' : 'pointer-events-auto'
                         }`}
                         style={{
                           backgroundColor: ID_CARD_CONFIG.colors.frontBg,
                           color: ID_CARD_CONFIG.colors.frontText,
+                          transform: 'translateZ(3.5px)',
                           backfaceVisibility: 'hidden',
                           WebkitBackfaceVisibility: 'hidden',
-                          transformStyle: 'preserve-3d',
                           boxShadow:
-                            '0px 28px 48px -14px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(233,213,255,0.65), inset 0 1px 0 rgba(255,255,255,0.95)',
+                            '0px 28px 48px -14px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(233,213,255,0.68), inset 0 1px 0 rgba(255,255,255,0.95)',
                         }}
                       >
                         {/* Die-Cut Lanyard Punch Slot */}
@@ -941,39 +1212,45 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                           style={{ backgroundColor: ID_CARD_CONFIG.colors.punchSlotBg }}
                         />
 
-                        {/* Holographic & Specular Sheen */}
+                        {/* Holographic, Specular & Sweeping Polycarbonate Sheen */}
                         <div
                           aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 rounded-[24px] sm:rounded-[28px] overflow-hidden"
+                          className="pointer-events-none absolute inset-0 rounded-[24px] sm:rounded-[28px] overflow-hidden z-20"
                         >
                           <div
                             ref={holoFrontRef}
-                            className="absolute -inset-[28%] transition-opacity duration-300 will-change-transform"
+                            className="absolute -inset-[28%] transition-opacity duration-300"
                             style={{
-                              opacity: reducedMotion ? 0 : 0.1,
+                              opacity: reducedMotion ? 0 : 0.08,
                               background:
-                                'linear-gradient(128deg, rgba(168,85,247,0) 15%, rgba(233,213,255,0.45) 36%, rgba(192,132,252,0.45) 54%, rgba(147,51,234,0.28) 70%, rgba(255,255,255,0) 86%)',
-                              mixBlendMode: 'multiply',
+                                'linear-gradient(128deg, rgba(168,85,247,0) 18%, rgba(233,213,255,0.22) 40%, rgba(192,132,252,0.24) 58%, rgba(147,51,234,0.14) 74%, rgba(255,255,255,0) 88%)',
+                            }}
+                          />
+                          <div
+                            ref={specSweepFrontRef}
+                            className="absolute -inset-[45%]"
+                            style={{
+                              opacity: reducedMotion ? 0 : 0.06,
+                              background:
+                                'linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,255,255,0.34) 50%, rgba(255,255,255,0) 70%)',
                             }}
                           />
                           <div
                             ref={glareFrontRef}
-                            className="absolute -inset-[45%] transition-opacity duration-200 will-change-transform"
+                            className="absolute -inset-[45%] transition-opacity duration-200"
                             style={{
-                            opacity: reducedMotion ? 0 : 0.25,
-                            background:
-                              'radial-gradient(circle 250px at 50% 50%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.18) 42%, rgba(255,255,255,0) 76%)',
-                            mixBlendMode: 'soft-light',
-                          }}
-                        />
-                      </div>
+                              opacity: reducedMotion ? 0 : 0.16,
+                              background:
+                                'radial-gradient(circle 280px at 50% 50%, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.08) 46%, rgba(255,255,255,0) 78%)',
+                            }}
+                          />
+                        </div>
 
-                      <div className="relative z-10" style={{ transformStyle: 'preserve-3d' }}>
+                      <div className="relative z-10">
                         <motion.div
                           initial={reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
                           animate={hasEntered ? { opacity: 1, y: 0 } : undefined}
                           transition={{ duration: reducedMotion ? 0.01 : 0.42, delay: reducedMotion ? 0 : 0.28 }}
-                          style={{ transform: reducedMotion ? undefined : 'translateZ(16px)' }}
                         >
                           <div className="text-[10px] sm:text-xs font-semibold tracking-[0.32em] text-[#2B2B36] uppercase">
                             {ID_CARD_CONFIG.roleTop}
@@ -991,14 +1268,8 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                           </div>
                         </motion.div>
 
-                        <div
-                          className="mt-3 sm:mt-4 flex items-stretch gap-2.5 sm:gap-3.5"
-                          style={{ transformStyle: 'preserve-3d' }}
-                        >
-                          <div
-                            className="flex items-center gap-2 sm:gap-2.5 shrink-0"
-                            style={{ transform: reducedMotion ? undefined : 'translateZ(18px)' }}
-                          >
+                        <div className="mt-3 sm:mt-4 flex items-stretch gap-2.5 sm:gap-3.5">
+                          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
                             <div className="flex flex-col justify-between gap-1.5 sm:gap-2 py-0.5">
                               {TECH_ITEMS.map((item) => (
                                 <TechStackIcon key={item.id} id={item.id} label={item.label} />
@@ -1008,10 +1279,7 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                           </div>
 
                           {/* Original Portrait Image */}
-                          <div
-                            className="relative flex-1 aspect-square overflow-hidden rounded-2xl bg-[#1E0942] shadow-[0_10px_22px_-8px_rgba(24,8,48,0.48)]"
-                            style={{ transform: reducedMotion ? undefined : 'translateZ(22px)' }}
-                          >
+                          <div className="relative flex-1 aspect-square overflow-hidden rounded-2xl bg-[#1E0942] shadow-[0_10px_22px_-8px_rgba(24,8,48,0.48)]">
                             {!portraitFailed ? (
                               <picture>
                                 <source srcSet={ID_CARD_CONFIG.portraitWebp} type="image/webp" />
@@ -1037,10 +1305,7 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                           </div>
                         </div>
 
-                        <div
-                          className="mt-3 sm:mt-4 text-center"
-                          style={{ transform: reducedMotion ? undefined : 'translateZ(18px)' }}
-                        >
+                        <div className="mt-3 sm:mt-4 text-center">
                           <div className="relative inline-block px-2 sm:px-3">
                             <motion.span
                               aria-hidden="true"
@@ -1071,10 +1336,7 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                         </div>
 
                         {/* Barcode + ID + Availability Status */}
-                        <div
-                          className="mt-3 sm:mt-4 pt-2.5 border-t border-zinc-300/80 flex items-center justify-between gap-2.5 sm:gap-3"
-                          style={{ transform: reducedMotion ? undefined : 'translateZ(14px)' }}
-                        >
+                        <div className="mt-3 sm:mt-4 pt-2.5 border-t border-zinc-300/80 flex items-center justify-between gap-2.5 sm:gap-3">
                           <div className="flex flex-col items-start gap-1">
                             <div
                               className="flex items-stretch h-7 sm:h-8 gap-[1.5px]"
@@ -1109,16 +1371,15 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                     <div
                       data-testid="id-card-back-face"
                       aria-hidden={!isFlipped}
-                      className={`absolute inset-0 w-full h-full rounded-[24px] sm:rounded-[28px] px-4 pt-7 pb-4 sm:px-6 sm:pt-11 sm:pb-6 flex flex-col justify-between border border-violet-300/30 ${
+                      className={`absolute inset-0 w-full h-full rounded-[24px] sm:rounded-[28px] overflow-hidden px-4 pt-7 pb-4 sm:px-6 sm:pt-11 sm:pb-6 flex flex-col justify-between border border-violet-300/30 ${
                         isFlipped ? 'pointer-events-auto' : 'pointer-events-none'
                       }`}
                       style={{
                         backgroundColor: ID_CARD_CONFIG.colors.backBg,
                         color: ID_CARD_CONFIG.colors.backText,
-                        transform: 'rotateY(180deg)',
+                        transform: 'rotateY(180deg) translateZ(3.5px)',
                         backfaceVisibility: 'hidden',
                         WebkitBackfaceVisibility: 'hidden',
-                        transformStyle: 'preserve-3d',
                         boxShadow:
                           '0px 28px 46px -14px rgba(10, 4, 24, 0.72), inset 0 1px 0 rgba(255,255,255,0.2)',
                       }}
@@ -1135,22 +1396,29 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                       >
                         <div
                           ref={holoBackRef}
-                          className="absolute -inset-[28%] transition-opacity duration-300 will-change-transform"
+                          className="absolute -inset-[28%] transition-opacity duration-300"
                           style={{
-                            opacity: reducedMotion ? 0 : 0.1,
+                            opacity: reducedMotion ? 0 : 0.08,
                             background:
-                              'linear-gradient(128deg, rgba(168,85,247,0) 15%, rgba(233,213,255,0.22) 36%, rgba(192,132,252,0.32) 54%, rgba(147,51,234,0.22) 70%, rgba(255,255,255,0) 85%)',
-                            mixBlendMode: 'screen',
+                              'linear-gradient(128deg, rgba(168,85,247,0) 15%, rgba(233,213,255,0.18) 36%, rgba(192,132,252,0.24) 54%, rgba(147,51,234,0.16) 70%, rgba(255,255,255,0) 85%)',
+                          }}
+                        />
+                        <div
+                          ref={specSweepBackRef}
+                          className="absolute -inset-[45%]"
+                          style={{
+                            opacity: reducedMotion ? 0 : 0.08,
+                            background:
+                              'linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(233,213,255,0.24) 50%, rgba(255,255,255,0) 70%)',
                           }}
                         />
                         <div
                           ref={glareBackRef}
-                          className="absolute -inset-[45%] transition-opacity duration-200 will-change-transform"
+                          className="absolute -inset-[45%] transition-opacity duration-200"
                           style={{
-                            opacity: reducedMotion ? 0 : 0.24,
+                            opacity: reducedMotion ? 0 : 0.18,
                             background:
-                              'radial-gradient(circle 250px at 50% 50%, rgba(255,255,255,0.42) 0%, rgba(192,132,252,0.14) 42%, rgba(255,255,255,0) 76%)',
-                            mixBlendMode: 'soft-light',
+                              'radial-gradient(circle 280px at 50% 50%, rgba(255,255,255,0.26) 0%, rgba(192,132,252,0.08) 46%, rgba(255,255,255,0) 78%)',
                           }}
                         />
                       </div>
@@ -1213,9 +1481,8 @@ export function FinalIDCardSection({ onWorkTogether }: FinalIDCardSectionProps) 
                         </div>
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 </div>
-              </div>
               </div>
               </div>
             </div>
